@@ -1,0 +1,140 @@
+/* =====================================================================
+   Lab 4 — styles of the React page. Colours and fonts come from the
+   shared /css/style.css (CSS variables), so both themes work here too.
+   ===================================================================== */
+
+/* Gold progress bar at the top of the window while a request is running */
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 3px; overflow: hidden; background: var(--target);
+}
+.progress::before {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%;
+  background: var(--gold);
+  animation: progress-run 1.1s ease-in-out infinite;
+}
+@keyframes progress-run {
+  from { left: -40%; }
+  to   { left: 100%; }
+}
+
+/* Skeletons: grey stand-ins while data is on its way */
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--target) 25%, var(--surface-strong) 50%, var(--target) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.4s linear infinite;
+}
+.skeleton--img { width: 100%; aspect-ratio: 4 / 3; }
+.skeleton--thumb { width: 72px; height: 72px; flex: none; }
+.skeleton--title { height: 2.4rem; width: 60%; margin-bottom: 1rem; }
+.skeleton--line { height: 1rem; margin: 0.7rem 0 0; }
+.skeleton--short { width: 55%; }
+@keyframes skeleton-shine {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+.card--skeleton { min-height: 100%; }
+.card--skeleton:hover { transform: none; box-shadow: none; }
+
+/* Cards: the name is a button that opens the dialog; ::after from .card__link covers the card */
+.card__button {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit; text-align: left;
+}
+.monster-card { display: flex; flex-direction: column; min-height: 22rem; }
+.monster-card .stats-inline { margin-top: 0.35rem; font-size: 1rem; }
+.monster-card--loading .card__name, .monster-card--unloaded .card__name { color: var(--muted); }
+.card__error { position: relative; z-index: 2; margin: 0.4rem 0 0; font-size: 0.95rem; color: var(--danger); }
+
+.link-button {
+  position: relative; z-index: 2;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: var(--accent); text-decoration: underline;
+}
+.link-button:disabled { opacity: 0.5; cursor: default; }
+
+.button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+fieldset:disabled { opacity: 0.6; }
+
+/* Error message with a "Try again" button */
+.error-box {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--danger); border-left-width: 6px; border-radius: 8px;
+  background: var(--danger-bg);
+  animation: status-in 0.3s ease-out;
+}
+.error-box__title { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; color: var(--danger); }
+.error-box__text { margin: 0.25rem 0 0.75rem; }
+.error-box--compact { padding: 0.6rem 0.9rem; }
+
+.empty { padding: 1.5rem; border: 1px dashed var(--border); border-radius: var(--radius); text-align: center; font-style: italic; }
+
+/* Streaming counters */
+.stream-stats {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem;
+  margin: -0.5rem 0 1rem; font-size: 0.95rem; color: var(--muted);
+}
+.stream-stats b { font-family: var(--font-head); color: var(--accent); }
+
+.list-end { padding: 2rem 0 0; text-align: center; font-style: italic; color: var(--muted); }
+
+/* "Test error handling" panel */
+.error-lab { padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.error-lab summary { cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+.error-lab__buttons { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
+
+/* Home page: Monster of the Day with a picture from the API */
+.featured__img--api { object-position: center top; background: var(--surface-strong); }
+.featured .skeleton--title { margin-top: 0; }
+
+/* "Monsters of your realm" */
+.realm { margin: 0 0 2.5rem; }
+.realm__intro { margin: 0 0 1rem; max-width: 60ch; }
+.realm__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+.realm__controls select { width: auto; min-width: 15rem; }
+.realm__or { font-style: italic; color: var(--muted); }
+.realm__status p { margin: 1rem 0; }
+.realm__monsters .card--mini { align-items: flex-start; }
+.realm__cr {
+  flex: none; display: grid; place-items: center; width: 3.6rem; height: 3.6rem;
+  border-radius: 50%; background: var(--accent-bg); color: var(--on-accent);
+  font-family: var(--font-head); font-weight: 700; font-size: 0.95rem; text-align: center; line-height: 1.1;
+}
+.realm__monsters .card__name { font-size: 1.2rem; }
+.realm__footer { margin: 0.75rem 0 0; }
+
+/* Dialog with the stat block */
+.monster-dialog {
+  width: min(860px, calc(100% - 2rem)); max-height: calc(100vh - 2rem);
+  padding: 0; border: 0; border-radius: var(--radius);
+  background: var(--bg); color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.monster-dialog::backdrop { background: rgba(20, 10, 6, 0.65); }
+.monster-dialog[open] { animation: status-in 0.25s ease-out; }
+.monster-dialog__inner { position: relative; padding: 1rem; }
+.monster-dialog__loading { padding: 1.5rem 2rem 2rem; }
+.monster-dialog__close {
+  position: absolute; top: 1.6rem; right: 1.6rem; z-index: 3;
+  width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface-strong); color: var(--accent);
+  font-size: 1.1rem; cursor: pointer;
+}
+.monster-dialog__close:hover { background: var(--target); }
+.statblock--dialog { box-shadow: none; }
+.statblock--dialog .statblock__name { padding-right: 3rem; }
+.statblock__picture {
+  float: right; width: 240px; max-width: 40%; margin: 0 0 1rem 1.5rem;
+  border-radius: 8px; border: 1px solid var(--gold); background: var(--surface-strong);
+}
+
+@media (max-width: 560px) {
+  .realm__controls select { width: 100%; }
+  .statblock__picture { float: none; width: 100%; max-width: none; margin: 0 0 1rem; }
+  .monster-card { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .progress::before { animation: none; }
+}
