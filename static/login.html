@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Log in to Codex Monstrorum.">
+  <title>Log in — Codex Monstrorum</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__emblem" src="images/emblem.webp" alt="" width="44" height="44">
+        <span class="brand__name">Codex Monstrorum</span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Workshop</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Characters</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Guide</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__actions">
+        <label class="theme-toggle" title="Night theme">
+          <input type="checkbox" id="theme-toggle" role="switch">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="visually-hidden">Night theme</span>
+        </label>
+        <a class="button button--small" href="login.html" aria-current="page">Log in</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page page--narrow">
+    <section class="auth" aria-labelledby="login-title">
+      <img class="auth__emblem" src="images/emblem.webp" alt="" width="96" height="96">
+      <h1 class="page-title" id="login-title">Welcome back</h1>
+      <p class="auth__intro">Log in to rate monsters, leave comments and keep your character sheets.</p>
+
+      <form class="auth__form" id="login-form" action="#" method="post">
+        <div class="field">
+          <label for="l-username">Username</label>
+          <input type="text" id="l-username" name="username" autocomplete="username"
+                 required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+">
+        </div>
+
+        <div class="field">
+          <label for="l-password">Password</label>
+          <input type="password" id="l-password" name="password" autocomplete="current-password" required>
+        </div>
+
+        <button class="button button--wide" type="submit">Log in</button>
+        <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="demo-hint">Demo account for testing: <strong>artem</strong> / <strong>dragon123</strong></p>
+      <p class="auth__switch">No account? <a href="signup.html">Sign up</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="#" aria-disabled="true">About</a> · Data source: <a href="https://www.dnd5eapi.co" rel="external">D&amp;D 5e API</a> · <a href="#" aria-disabled="true">Contact</a></p>
+    <p class="site-footer__legal">This site includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+</body>
+</html>

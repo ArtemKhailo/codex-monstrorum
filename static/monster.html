@@ -7,10 +7,11 @@
   <title>Adult Red Dragon — Codex Monstrorum</title>
   <link rel="icon" href="images/favicon.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
+  <script src="js/dice.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-
 
   <header class="site-header" id="top">
     <div class="site-header__inner">
@@ -32,7 +33,7 @@
           <span class="theme-toggle__icon" aria-hidden="true">☾</span>
           <span class="visually-hidden">Night theme</span>
         </label>
-        <a class="button button--small" href="signup.html">Sign up</a>
+        <a class="button button--small" href="login.html">Log in</a>
       </div>
     </div>
   </header>
@@ -106,12 +107,22 @@
 
       <section class="statblock__section" aria-labelledby="actions-title">
         <h2 class="statblock__heading" id="actions-title">Actions</h2>
+        <div class="dice-tray" id="dice-tray">
+          <fieldset class="dice-mode">
+            <legend>Attack rolls</legend>
+            <label class="choice"><input type="radio" name="roll-mode" id="mode-normal" value="normal" checked> Normal</label>
+            <label class="choice"><input type="radio" name="roll-mode" id="mode-advantage" value="advantage"> Advantage</label>
+            <label class="choice"><input type="radio" name="roll-mode" id="mode-disadvantage" value="disadvantage"> Disadvantage</label>
+          </fieldset>
+          <p class="dice-result" id="dice-result" aria-live="polite">Click <em>Attack</em> or <em>Damage</em> under an action to roll the dice.</p>
+          <ol class="roll-log" id="roll-log" aria-label="Previous rolls"></ol>
+        </div>
         <p id="multiattack"><strong><em>Multiattack.</em></strong> The dragon can use its Frightful Presence. It then makes three attacks: one with its bite and two with its claws.</p>
-        <p id="bite"><strong><em>Bite.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 10 ft., one target. <em>Hit:</em> 19 (2d10 + 8) piercing damage plus 7 (2d6) fire damage.</p>
-        <p id="claw"><strong><em>Claw.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 5 ft., one target. <em>Hit:</em> 15 (2d6 + 8) slashing damage.</p>
-        <p id="tail"><strong><em>Tail.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 15 ft., one target. <em>Hit:</em> 17 (2d8 + 8) bludgeoning damage.</p>
+        <p id="bite"><strong><em>Bite.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 10 ft., one target. <em>Hit:</em> 19 (2d10 + 8) piercing damage plus 7 (2d6) fire damage.<span class="roll-buttons"><button type="button" class="roll-btn" data-roll="attack" data-name="Bite" data-bonus="14" aria-label="Roll Bite attack">Attack +14</button><button type="button" class="roll-btn" data-roll="damage" data-name="Bite" data-dice="2d10+8 piercing; 2d6 fire" aria-label="Roll Bite damage">Damage</button><output class="roll-inline"></output></span></p>
+        <p id="claw"><strong><em>Claw.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 5 ft., one target. <em>Hit:</em> 15 (2d6 + 8) slashing damage.<span class="roll-buttons"><button type="button" class="roll-btn" data-roll="attack" data-name="Claw" data-bonus="14" aria-label="Roll Claw attack">Attack +14</button><button type="button" class="roll-btn" data-roll="damage" data-name="Claw" data-dice="2d6+8 slashing" aria-label="Roll Claw damage">Damage</button><output class="roll-inline"></output></span></p>
+        <p id="tail"><strong><em>Tail.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 15 ft., one target. <em>Hit:</em> 17 (2d8 + 8) bludgeoning damage.<span class="roll-buttons"><button type="button" class="roll-btn" data-roll="attack" data-name="Tail" data-bonus="14" aria-label="Roll Tail attack">Attack +14</button><button type="button" class="roll-btn" data-roll="damage" data-name="Tail" data-dice="2d8+8 bludgeoning" aria-label="Roll Tail damage">Damage</button><output class="roll-inline"></output></span></p>
         <p id="frightful-presence"><strong><em>Frightful Presence.</em></strong> Each creature of the dragon's choice that is within 120 feet of the dragon and aware of it must succeed on a DC 19 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the dragon's Frightful Presence for the next 24 hours.</p>
-        <p id="fire-breath"><strong><em>Fire Breath (Recharge 5–6).</em></strong> The dragon exhales fire in a 60-foot cone. Each creature in that area must make a DC 21 Dexterity saving throw, taking 63 (18d6) fire damage on a failed save, or half as much damage on a successful one.</p>
+        <p id="fire-breath"><strong><em>Fire Breath (Recharge 5–6).</em></strong> The dragon exhales fire in a 60-foot cone. Each creature in that area must make a DC 21 Dexterity saving throw, taking 63 (18d6) fire damage on a failed save, or half as much damage on a successful one.<span class="roll-buttons"><button type="button" class="roll-btn" data-roll="damage" data-name="Fire Breath" data-dice="18d6 fire" aria-label="Roll Fire Breath damage">Damage</button><output class="roll-inline"></output></span></p>
       </section>
 
       <section class="statblock__section" aria-labelledby="legendary-title">
@@ -120,7 +131,7 @@
         <ul class="legendary">
           <li><strong><em>Detect.</em></strong> The dragon makes a Wisdom (Perception) check.</li>
           <li><strong><em>Tail Attack.</em></strong> The dragon makes a tail attack.</li>
-          <li id="wing-attack"><strong><em>Wing Attack (Costs 2 Actions).</em></strong> The dragon beats its wings. Each creature within 10 feet of the dragon must succeed on a DC 22 Dexterity saving throw or take 15 (2d6 + 8) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.</li>
+          <li id="wing-attack"><strong><em>Wing Attack (Costs 2 Actions).</em></strong> The dragon beats its wings. Each creature within 10 feet of the dragon must succeed on a DC 22 Dexterity saving throw or take 15 (2d6 + 8) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.<span class="roll-buttons"><button type="button" class="roll-btn" data-roll="damage" data-name="Wing Attack" data-dice="2d6+8 bludgeoning" aria-label="Roll Wing Attack damage">Damage</button><output class="roll-inline"></output></span></li>
         </ul>
       </section>
     </article>
