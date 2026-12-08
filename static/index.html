@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Codex Monstrorum — a D&amp;D 5e monster compendium. Seek. Study. Forge.">
+  <title>Codex Monstrorum — Home</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+
+  <header class="site-header" id="top">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__emblem" src="images/emblem.webp" alt="" width="44" height="44">
+        <span class="brand__name">Codex Monstrorum</span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Workshop</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Characters</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Guide</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__actions">
+        <label class="theme-toggle" title="Night theme">
+          <input type="checkbox" id="theme-toggle" role="switch">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="visually-hidden">Night theme</span>
+        </label>
+        <a class="button button--small" href="signup.html">Sign up</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="hero" aria-labelledby="hero-title">
+      <img class="hero__img hero__img--day" src="images/hero-day.webp" alt="" width="1600" height="900">
+      <img class="hero__img hero__img--night" src="images/hero-night.webp" alt="" width="1600" height="900">
+      <div class="hero__content">
+        <h1 id="hero-title" class="hero__title">Codex Monstrorum</h1>
+        <p class="hero__slogan">Seek. Study. Forge.</p>
+        <p class="hero__subtitle">A D&amp;D 5e Monster Compendium</p>
+        <form class="search" action="bestiary.html" method="get" role="search">
+          <label class="visually-hidden" for="hero-search">Monster name</label>
+          <input type="search" id="hero-search" name="q" placeholder="Search for a monster…">
+          <button class="button" type="submit">Search</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="motd-title">
+      <h2 class="section__title" id="motd-title">Monster of the Day</h2>
+      <article class="featured">
+        <img class="featured__img" src="images/red-dragon.webp" alt="A red dragon roaring in a misty mountain cavern" width="480" height="384">
+        <div class="featured__body">
+          <h3 class="featured__name"><a href="monster.html?index=adult-red-dragon">Adult Red Dragon</a></h3>
+          <p class="meta">Huge dragon, chaotic evil</p>
+          <ul class="stats-inline">
+            <li><abbr title="Armor Class">AC</abbr> 19</li>
+            <li><abbr title="Hit Points">HP</abbr> 256</li>
+            <li><abbr title="Challenge Rating">CR</abbr> 17</li>
+          </ul>
+          <p>A fire-breathing tyrant that rules a volcanic lair and guards a hoard gathered over centuries. One of the deadliest foes an adventuring party can meet.</p>
+          <a class="button" href="monster.html?index=adult-red-dragon">View details</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" aria-labelledby="popular-title">
+      <div class="section__head">
+        <h2 class="section__title" id="popular-title">Popular Monsters</h2>
+        <a class="section__more" href="bestiary.html">See all monsters <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="card-grid card-grid--4 ranking">
+        <li>
+          <article class="card">
+            <a class="card__link" href="monster.html?index=adult-red-dragon">
+              <span class="badge">CR 17</span>
+              <img class="card__img" src="images/red-dragon.webp" alt="" width="480" height="384">
+              <h3 class="card__name">Adult Red Dragon</h3>
+            </a>
+            <p class="meta">Huge dragon</p>
+            <p class="rating" aria-label="Rating: 5 out of 5">★★★★★</p>
+          </article>
+        </li>
+        <li>
+          <article class="card">
+            <a class="card__link" href="monster.html?index=lich">
+              <span class="badge">CR 21</span>
+              <img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480">
+              <h3 class="card__name">Lich</h3>
+            </a>
+            <p class="meta">Medium undead</p>
+            <p class="rating" aria-label="Rating: 4 out of 5">★★★★☆</p>
+          </article>
+        </li>
+        <li>
+          <article class="card">
+            <a class="card__link" href="monster.html?index=owlbear">
+              <span class="badge">CR 3</span>
+              <img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480">
+              <h3 class="card__name">Owlbear</h3>
+            </a>
+            <p class="meta">Large monstrosity</p>
+            <p class="rating" aria-label="Rating: 4 out of 5">★★★★☆</p>
+          </article>
+        </li>
+        <li>
+          <article class="card">
+            <a class="card__link" href="monster.html?index=mimic">
+              <span class="badge">CR 2</span>
+              <img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480">
+              <h3 class="card__name">Mimic</h3>
+            </a>
+            <p class="meta">Medium monstrosity</p>
+            <p class="rating" aria-label="Rating: 3 out of 5">★★★☆☆</p>
+          </article>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="community-title">
+      <div class="section__head">
+        <h2 class="section__title" id="community-title">New from the Community</h2>
+        <a class="button button--small" href="#" aria-disabled="true" title="Coming in a later lab">Summon a Monster</a>
+      </div>
+      <ul class="card-grid card-grid--3">
+        <li>
+          <article class="card card--mini">
+            <img class="card__thumb" src="images/placeholder.webp" alt="" width="72" height="72">
+            <div>
+              <h3 class="card__name">Bog Witch</h3>
+              <p class="meta">by dm_olena</p>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="card card--mini">
+            <img class="card__thumb" src="images/placeholder.webp" alt="" width="72" height="72">
+            <div>
+              <h3 class="card__name">Bone Warden</h3>
+              <p class="meta">by artem_k</p>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="card card--mini">
+            <img class="card__thumb" src="images/placeholder.webp" alt="" width="72" height="72">
+            <div>
+              <h3 class="card__name">Shadow Cat</h3>
+              <p class="meta">by goblin42</p>
+            </div>
+          </article>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="#" aria-disabled="true">About</a> · Data source: <a href="https://www.dnd5eapi.co" rel="external">D&amp;D 5e API</a> · <a href="#" aria-disabled="true">Contact</a></p>
+    <p class="site-footer__legal">This site includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+</body>
+</html>

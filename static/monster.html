@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Adult Red Dragon stat block — Codex Monstrorum.">
+  <title>Adult Red Dragon — Codex Monstrorum</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+
+  <header class="site-header" id="top">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__emblem" src="images/emblem.webp" alt="" width="44" height="44">
+        <span class="brand__name">Codex Monstrorum</span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Workshop</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Characters</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Guide</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__actions">
+        <label class="theme-toggle" title="Night theme">
+          <input type="checkbox" id="theme-toggle" role="switch">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="visually-hidden">Night theme</span>
+        </label>
+        <a class="button button--small" href="signup.html">Sign up</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="bestiary.html">Bestiary</a></li>
+        <li><a href="monster.html?index=adult-red-dragon" aria-current="page">Adult Red Dragon</a></li>
+      </ol>
+    </nav>
+
+    <article class="statblock" aria-labelledby="monster-name">
+      <header class="statblock__header">
+        <h1 class="statblock__name" id="monster-name">Adult Red Dragon</h1>
+        <p class="meta">Huge dragon, chaotic evil</p>
+      </header>
+
+      <figure class="statblock__figure">
+        <img src="images/dragon-map.webp" srcset="images/dragon-map.webp 1x, images/dragon-map@2x.webp 2x"
+             alt="Red dragon with spread wings and a long coiled tail" width="400" height="225" usemap="#dragon-map">
+        <map name="dragon-map">
+          <area shape="rect" coords="268,38,335,103" href="#bite" alt="Head: Bite attack">
+          <area shape="poly" coords="0,14,120,5,211,5,215,72,144,108,60,115,0,79" href="#wing-attack" alt="Wings: Wing Attack">
+          <area shape="rect" coords="48,115,359,206" href="#tail" alt="Tail: Tail attack">
+        </map>
+        <figcaption>Click the head, the wings or the tail to jump to that attack.</figcaption>
+      </figure>
+
+      <p class="lead">The adult red dragon is a fire-breathing tyrant that rules a volcanic lair and guards a hoard gathered over centuries. It is arrogant, cruel and patient, and it treats every other creature as either a servant or a threat.</p>
+
+      <dl class="props">
+        <div><dt>Armor Class</dt><dd>19 (natural armor)</dd></div>
+        <div><dt>Hit Points</dt><dd>256 (19d12 + 133)</dd></div>
+        <div><dt>Speed</dt><dd>40 ft., climb 40 ft., fly 80 ft.</dd></div>
+      </dl>
+
+      <table class="abilities">
+        <caption class="visually-hidden">Ability scores and modifiers</caption>
+        <thead>
+          <tr>
+            <th scope="col"><abbr title="Strength">STR</abbr></th>
+            <th scope="col"><abbr title="Dexterity">DEX</abbr></th>
+            <th scope="col"><abbr title="Constitution">CON</abbr></th>
+            <th scope="col"><abbr title="Intelligence">INT</abbr></th>
+            <th scope="col"><abbr title="Wisdom">WIS</abbr></th>
+            <th scope="col"><abbr title="Charisma">CHA</abbr></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>27 (+8)</td><td>10 (+0)</td><td>25 (+7)</td><td>16 (+3)</td><td>13 (+1)</td><td>21 (+5)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <dl class="props">
+        <div><dt>Saving Throws</dt><dd>Dex +6, Con +13, Wis +7, Cha +11</dd></div>
+        <div><dt>Skills</dt><dd>Perception +13, Stealth +6</dd></div>
+        <div><dt>Damage Immunities</dt><dd>fire</dd></div>
+        <div><dt>Senses</dt><dd>blindsight 60 ft., darkvision 120 ft., passive Perception 23</dd></div>
+        <div><dt>Languages</dt><dd>Common, Draconic</dd></div>
+        <div><dt>Challenge</dt><dd>17 (18,000 XP)</dd></div>
+      </dl>
+
+      <section class="statblock__section" aria-labelledby="traits-title">
+        <h2 class="statblock__heading" id="traits-title">Traits</h2>
+        <p><strong><em>Legendary Resistance (3/Day).</em></strong> If the dragon fails a saving throw, it can choose to succeed instead.</p>
+      </section>
+
+      <section class="statblock__section" aria-labelledby="actions-title">
+        <h2 class="statblock__heading" id="actions-title">Actions</h2>
+        <p id="multiattack"><strong><em>Multiattack.</em></strong> The dragon can use its Frightful Presence. It then makes three attacks: one with its bite and two with its claws.</p>
+        <p id="bite"><strong><em>Bite.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 10 ft., one target. <em>Hit:</em> 19 (2d10 + 8) piercing damage plus 7 (2d6) fire damage.</p>
+        <p id="claw"><strong><em>Claw.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 5 ft., one target. <em>Hit:</em> 15 (2d6 + 8) slashing damage.</p>
+        <p id="tail"><strong><em>Tail.</em></strong> <em>Melee Weapon Attack:</em> +14 to hit, reach 15 ft., one target. <em>Hit:</em> 17 (2d8 + 8) bludgeoning damage.</p>
+        <p id="frightful-presence"><strong><em>Frightful Presence.</em></strong> Each creature of the dragon's choice that is within 120 feet of the dragon and aware of it must succeed on a DC 19 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the dragon's Frightful Presence for the next 24 hours.</p>
+        <p id="fire-breath"><strong><em>Fire Breath (Recharge 5–6).</em></strong> The dragon exhales fire in a 60-foot cone. Each creature in that area must make a DC 21 Dexterity saving throw, taking 63 (18d6) fire damage on a failed save, or half as much damage on a successful one.</p>
+      </section>
+
+      <section class="statblock__section" aria-labelledby="legendary-title">
+        <h2 class="statblock__heading" id="legendary-title">Legendary Actions</h2>
+        <p>The dragon can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The dragon regains spent legendary actions at the start of its turn.</p>
+        <ul class="legendary">
+          <li><strong><em>Detect.</em></strong> The dragon makes a Wisdom (Perception) check.</li>
+          <li><strong><em>Tail Attack.</em></strong> The dragon makes a tail attack.</li>
+          <li id="wing-attack"><strong><em>Wing Attack (Costs 2 Actions).</em></strong> The dragon beats its wings. Each creature within 10 feet of the dragon must succeed on a DC 22 Dexterity saving throw or take 15 (2d6 + 8) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.</li>
+        </ul>
+      </section>
+    </article>
+
+    <section class="section comments" aria-labelledby="comments-title">
+      <h2 class="section__title" id="comments-title">Ratings &amp; Comments</h2>
+      <p class="rating rating--big"><span aria-hidden="true">★★★★★</span> <span>4.8 out of 5 · 23 ratings</span></p>
+
+      <ul class="comments__list">
+        <li>
+          <article class="comment">
+            <header class="comment__head"><strong>dm_olena</strong> <time datetime="2026-12-02">2 Dec 2026</time></header>
+            <p>Ran it as a level 12 boss fight. Fire Breath nearly wiped the party — keep Legendary Resistance in mind before planning crowd control.</p>
+          </article>
+        </li>
+        <li>
+          <article class="comment">
+            <header class="comment__head"><strong>goblin42</strong> <time datetime="2026-11-27">27 Nov 2026</time></header>
+            <p>Wing Attack after a tail swipe is brutal: it knocks everyone prone and then the dragon simply flies away.</p>
+          </article>
+        </li>
+      </ul>
+
+      <form class="comment-form" action="#" method="post" aria-labelledby="comment-form-title">
+        <h3 class="comment-form__title" id="comment-form-title">Leave a comment</h3>
+        <div class="field">
+          <label for="c-rating">Your rating</label>
+          <select id="c-rating" name="rating">
+            <option value="5">★★★★★ — Legendary</option>
+            <option value="4">★★★★☆ — Great</option>
+            <option value="3">★★★☆☆ — Fine</option>
+            <option value="2">★★☆☆☆ — Weak</option>
+            <option value="1">★☆☆☆☆ — Avoid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-text">Comment</label>
+          <textarea id="c-text" name="comment" rows="4" maxlength="1000" placeholder="How did this monster play at your table?" required></textarea>
+        </div>
+        <button class="button" type="submit">Post comment</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="#" aria-disabled="true">About</a> · Data source: <a href="https://www.dnd5eapi.co" rel="external">D&amp;D 5e API</a> · <a href="#" aria-disabled="true">Contact</a></p>
+    <p class="site-footer__legal">This site includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+</body>
+</html>

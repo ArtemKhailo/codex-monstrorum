@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse and filter D&amp;D 5e monsters in Codex Monstrorum.">
+  <title>Bestiary — Codex Monstrorum</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+
+  <header class="site-header" id="top">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__emblem" src="images/emblem.webp" alt="" width="44" height="44">
+        <span class="brand__name">Codex Monstrorum</span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="bestiary.html" aria-current="page">Bestiary</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Workshop</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Characters</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Guide</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__actions">
+        <label class="theme-toggle" title="Night theme">
+          <input type="checkbox" id="theme-toggle" role="switch">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="visually-hidden">Night theme</span>
+        </label>
+        <a class="button button--small" href="signup.html">Sign up</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="page-intro">
+      <h1 class="page-title">Bestiary</h1>
+      <p>Every official creature from the System Reference Document. Search by name or narrow the list by type, size and challenge rating.</p>
+    </div>
+
+    <div class="catalog">
+      <form class="filters" action="bestiary.html" method="get" aria-labelledby="filters-title">
+        <h2 class="filters__title" id="filters-title">Filter monsters</h2>
+
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input type="search" id="f-name" name="q" placeholder="e.g. dragon">
+        </div>
+
+        <div class="field">
+          <label for="f-type">Type</label>
+          <select id="f-type" name="type">
+            <option value="">Any type</option>
+            <option>aberration</option>
+            <option>beast</option>
+            <option>dragon</option>
+            <option>giant</option>
+            <option>humanoid</option>
+            <option>monstrosity</option>
+            <option>ooze</option>
+            <option>undead</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-size">Size</label>
+          <select id="f-size" name="size">
+            <option value="">Any size</option>
+            <option>Tiny</option>
+            <option>Small</option>
+            <option>Medium</option>
+            <option>Large</option>
+            <option>Huge</option>
+            <option>Gargantuan</option>
+          </select>
+        </div>
+
+        <fieldset class="field field--range">
+          <legend>Challenge rating</legend>
+          <label for="f-cr-min">From</label>
+          <input type="number" id="f-cr-min" name="cr_min" min="0" max="30" step="1" value="0">
+          <label for="f-cr-max">to</label>
+          <input type="number" id="f-cr-max" name="cr_max" min="0" max="30" step="1" value="30">
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Sort by</legend>
+          <label class="choice"><input type="radio" name="sort" value="name" checked> Name</label>
+          <label class="choice"><input type="radio" name="sort" value="cr"> Challenge rating</label>
+        </fieldset>
+
+        <label class="choice"><input type="checkbox" name="legendary" value="1"> Legendary creatures only</label>
+
+        <div class="filters__actions">
+          <button class="button" type="submit">Apply</button>
+          <button class="button button--ghost" type="reset">Reset</button>
+        </div>
+      </form>
+
+      <section class="results" aria-labelledby="results-title">
+        <h2 class="visually-hidden" id="results-title">Results</h2>
+        <p class="results__count">Showing 11 monsters</p>
+        <ul class="card-grid card-grid--3">
+          <li><article class="card"><a class="card__link" href="monster.html?index=adult-red-dragon"><span class="badge">CR 17</span><img class="card__img" src="images/red-dragon.webp" alt="" width="480" height="384"><h3 class="card__name">Adult Red Dragon</h3></a><p class="meta">Huge dragon</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=gelatinous-cube"><span class="badge">CR 2</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Gelatinous Cube</h3></a><p class="meta">Large ooze</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=goblin"><span class="badge">CR 1/4</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Goblin</h3></a><p class="meta">Small humanoid</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=hydra"><span class="badge">CR 8</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Hydra</h3></a><p class="meta">Huge monstrosity</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=kraken"><span class="badge">CR 23</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Kraken</h3></a><p class="meta">Gargantuan monstrosity</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=lich"><span class="badge">CR 21</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Lich</h3></a><p class="meta">Medium undead</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=manticore"><span class="badge">CR 3</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Manticore</h3></a><p class="meta">Large monstrosity</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=mimic"><span class="badge">CR 2</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Mimic</h3></a><p class="meta">Medium monstrosity</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=owlbear"><span class="badge">CR 3</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Owlbear</h3></a><p class="meta">Large monstrosity</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=troll"><span class="badge">CR 5</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Troll</h3></a><p class="meta">Large giant</p></article></li>
+          <li><article class="card"><a class="card__link" href="monster.html?index=vampire"><span class="badge">CR 13</span><img class="card__img" src="images/placeholder.webp" alt="" width="480" height="480"><h3 class="card__name">Vampire</h3></a><p class="meta">Medium undead</p></article></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="#" aria-disabled="true">About</a> · Data source: <a href="https://www.dnd5eapi.co" rel="external">D&amp;D 5e API</a> · <a href="#" aria-disabled="true">Contact</a></p>
+    <p class="site-footer__legal">This site includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+</body>
+</html>

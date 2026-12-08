@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a Codex Monstrorum account.">
+  <title>Sign up — Codex Monstrorum</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+
+  <header class="site-header" id="top">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__emblem" src="images/emblem.webp" alt="" width="44" height="44">
+        <span class="brand__name">Codex Monstrorum</span>
+      </a>
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Workshop</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Characters</a></li>
+          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Guide</a></li>
+        </ul>
+      </nav>
+      <div class="site-header__actions">
+        <label class="theme-toggle" title="Night theme">
+          <input type="checkbox" id="theme-toggle" role="switch">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="visually-hidden">Night theme</span>
+        </label>
+        <a class="button button--small" href="signup.html" aria-current="page">Sign up</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page page--narrow">
+    <section class="auth" aria-labelledby="signup-title">
+      <img class="auth__emblem" src="images/emblem.webp" alt="" width="96" height="96">
+      <h1 class="page-title" id="signup-title">Join the Codex</h1>
+      <p class="auth__intro">Create an account to rate monsters, leave comments, forge your own creatures and keep character sheets.</p>
+
+      <form class="auth__form" action="#" method="post">
+        <div class="field">
+          <label for="s-username">Username</label>
+          <input type="text" id="s-username" name="username" autocomplete="username"
+                 required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" aria-describedby="s-username-hint">
+          <p class="hint" id="s-username-hint">3–20 characters: Latin letters, digits and underscores.</p>
+        </div>
+
+        <div class="field">
+          <label for="s-email">E-mail</label>
+          <input type="email" id="s-email" name="email" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="s-password">Password</label>
+          <input type="password" id="s-password" name="password" autocomplete="new-password"
+                 required minlength="8" aria-describedby="s-password-hint">
+          <p class="hint" id="s-password-hint">At least 8 characters.</p>
+        </div>
+
+        <div class="field">
+          <label for="s-password2">Repeat password</label>
+          <input type="password" id="s-password2" name="password_repeat" autocomplete="new-password" required minlength="8">
+        </div>
+
+        <div class="field">
+          <label for="s-role">I usually play as</label>
+          <select id="s-role" name="role">
+            <option value="dm">Dungeon Master</option>
+            <option value="player">Player</option>
+            <option value="both" selected>Both</option>
+          </select>
+        </div>
+
+        <button class="button button--wide" type="submit">Create account</button>
+      </form>
+
+      <p class="auth__switch">Already have an account? <a href="#" aria-disabled="true" title="Coming in a later lab">Log in</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="#" aria-disabled="true">About</a> · Data source: <a href="https://www.dnd5eapi.co" rel="external">D&amp;D 5e API</a> · <a href="#" aria-disabled="true">Contact</a></p>
+    <p class="site-footer__legal">This site includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+</body>
+</html>
