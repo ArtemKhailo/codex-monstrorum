@@ -1,9 +1,21 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { fetchMonster, toErrorPayload } from '../api/dndApi.js';
+import { ApiError, fetchMonster, fetchMonsterList, toErrorPayload } from '../api/dndApi.js';
 import { getPosition } from '../api/geolocation.js';
 import { REALMS, realmFromLatitude, pickRandom } from '../data/realms.js';
 
 const SHOWN = 4;
+
+/**
+ * Index names in the realm table are written by hand, and some monsters exist in the API
+ * only in several forms (e.g. "werewolf-human-form"). So each name is checked against
+ * the real list: an exact match, or the first form that starts with the name.
+ */
+function existingIndexes(wanted, list) {
+  const known = list.map((monster) => monster.index);
+  return wanted
+    .map((name) => known.find((index) => index === name) ?? known.find((index) => index.startsWith(`${name}-`)))
+    .filter(Boolean);
+}
 
 /**
  * 1. Without an argument: asks the Geolocation API where the user is and picks a realm by latitude.
@@ -13,7 +25,7 @@ const SHOWN = 4;
  */
 export const discoverRealm = createAsyncThunk(
   'realm/discover',
-  async (chosenRealm, { dispatch, signal, rejectWithValue }) => {
+  async (chosenRealm, { dispatch, getState, signal, rejectWithValue }) => {
     try {
       let coords = null;
       let realmId = chosenRealm;
@@ -23,7 +35,13 @@ export const discoverRealm = createAsyncThunk(
       }
       dispatch(realmSlice.actions.located({ coords, realmId }));
 
-      const picks = pickRandom(REALMS[realmId].monsters, SHOWN);
+      // The full list: reuse the bestiary's one if it is already loaded for every CR, otherwise ask the server
+      const { catalog } = getState();
+      const fullListLoaded = catalog.status === 'succeeded' && catalog.filters.crMin === 0 && catalog.filters.crMax === 30;
+      const list = fullListLoaded ? catalog.items : await fetchMonsterList({ crMin: 0, crMax: 30 }, { signal });
+
+      const picks = pickRandom(existingIndexes(REALMS[realmId].monsters, list), SHOWN);
+      if (picks.length === 0) throw new ApiError('data', 'The server has none of this realm\'s monsters.');
       const results = await Promise.allSettled(picks.map((index) => fetchMonster(index, { signal })));
 
       const monsters = results

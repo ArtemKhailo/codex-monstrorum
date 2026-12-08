@@ -78,7 +78,7 @@ export default function RealmPanel() {
             ))}
           </ul>
           <p className="realm__footer">
-            {missing > 0 && <span className="hint">{missing} more could not be summoned (the server did not answer). </span>}
+            {missing > 0 && <span className="hint">{missing} more could not be loaded from the server. </span>}
             <button className="link-button" type="button" disabled={busy} onClick={() => dispatch(discoverRealm(realmId))}>
               Summon others
             </button>
