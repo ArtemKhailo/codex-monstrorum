@@ -1,13 +1,13 @@
 {
   "name": "codex-monstrorum-app",
   "private": true,
-  "version": "0.4.0",
-  "description": "Codex Monstrorum — live bestiary on React + Redux (Lab 4)",
+  "version": "0.5.0",
+  "description": "Codex Monstrorum — React + Redux client and a Node server with SSR, SQLite and accounts (Labs 4–5)",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "node server/index.js",
+    "build": "vite build && vite build --ssr src/server/render.jsx",
+    "start": "node server/index.js --production"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.5.0",
@@ -18,5 +18,8 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^5.0.0",
     "vite": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

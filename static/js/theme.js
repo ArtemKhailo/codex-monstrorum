@@ -1,20 +1,31 @@
 'use strict';
 /* =====================================================================
-   Codex Monstrorum — Lab 3: remember the night theme between pages.
-   The theme itself is pure CSS (:has(#theme-toggle:checked)); this script
-   only saves the switch position in localStorage and restores it.
+   Codex Monstrorum — remember the night theme.
+   Lab 3: the page is a plain file → the switch position is kept in localStorage.
+   Lab 5: the page comes from our server (<html data-theme="…">) → the choice is
+          kept in a cookie, so the server can read it and send the next page
+          already in the right colours (and choose by the clock if there is no cookie).
    ===================================================================== */
 
 const THEME_KEY = 'codex-monstrorum:theme-switch';
 const themeSwitch = document.getElementById('theme-toggle');
+const root = document.documentElement;
 
-// localStorage can be unavailable (private mode, strict settings) — then the switch simply isn't remembered
-function readSavedTheme() {
-  try { return localStorage.getItem(THEME_KEY); } catch { return null; }
+if (root.dataset.theme) {
+  // Server mode: the server already set the switch; just remember a new choice for a year
+  themeSwitch.addEventListener('change', () => {
+    const theme = themeSwitch.checked ? 'night' : 'day';
+    document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`;
+    root.dataset.theme = theme;
+  });
+} else {
+  // File mode (Lab 3): localStorage can be unavailable — then the switch simply isn't remembered
+  const readSavedTheme = () => {
+    try { return localStorage.getItem(THEME_KEY); } catch { return null; }
+  };
+  const saveTheme = (value) => {
+    try { localStorage.setItem(THEME_KEY, value); } catch { /* not critical */ }
+  };
+  themeSwitch.checked = readSavedTheme() === 'on';
+  themeSwitch.addEventListener('change', () => saveTheme(themeSwitch.checked ? 'on' : 'off'));
 }
-function saveTheme(value) {
-  try { localStorage.setItem(THEME_KEY, value); } catch { /* not critical */ }
-}
-
-themeSwitch.checked = readSavedTheme() === 'on';
-themeSwitch.addEventListener('change', () => saveTheme(themeSwitch.checked ? 'on' : 'off'));

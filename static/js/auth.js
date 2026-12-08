@@ -1,6 +1,10 @@
 'use strict';
 /* =====================================================================
    Codex Monstrorum — Lab 3: login and sign-up forms
+   Lab 5: when the form comes from our server (data-server="true"), the
+   checked form is really sent to the server (POST), and the username is
+   checked for being taken with a GET request to /api/username-available.
+   Opened as a plain file, the page works as in Lab 3 (DEMO_USERS below).
    ---------------------------------------------------------------------
    Events used:
    - submit : check the whole form (login compares with DEMO_USERS below)
@@ -9,7 +13,7 @@
    All messages are written into the page — no reload, no alert().
    ===================================================================== */
 
-// Accounts known to the script (no server yet — it appears in Lab 5)
+// Accounts known to the script in file mode (Lab 3). With the server, users live in its database.
 const DEMO_USERS = [
   { username: 'artem', password: 'dragon123', displayName: 'Artem' },
   { username: 'dm_olena', password: 'owlbear42', displayName: 'Olena' },
@@ -54,6 +58,12 @@ function showStatus(element, type, message) {
   element.className = `form-status form-status--${type}`;
 }
 
+// Server mode: the browser sends the form itself; block the button against a double submit
+function sendToServer(form, status, message) {
+  form.querySelector('button[type="submit"]').disabled = true;
+  showStatus(status, 'success', message);
+}
+
 /* ---------- Field checks (each returns true / false) ---------- */
 
 function checkUsernameFormat(input) {
@@ -88,14 +98,21 @@ function initLogin(form) {
   password.addEventListener('input', () => clearFieldError(password));
 
   form.addEventListener('submit', (event) => {
-    event.preventDefault(); // stay on the page
-
     const formatOk = checkUsernameFormat(username);
     const passwordOk = checkRequired(password, 'Enter your password.');
     if (!formatOk || !passwordOk) {
+      event.preventDefault();
       showStatus(status, 'error', 'Please fix the highlighted fields.');
       return;
     }
+
+    // Lab 5: the server compares the password with the hash in its database
+    if (form.dataset.server === 'true') {
+      sendToServer(form, status, 'Checking your password…');
+      return;
+    }
+
+    event.preventDefault(); // Lab 3: stay on the page
 
     const user = DEMO_USERS.find((u) =>
       u.username === username.value.trim().toLowerCase() && u.password === password.value);
@@ -125,11 +142,31 @@ function initSignup(form) {
 
   form.noValidate = true;
 
+  const serverMode = form.dataset.server === 'true';
+  let takenOnServer = false; // the last answer of /api/username-available
+
   const checkUsername = () => {
     if (!checkUsernameFormat(username)) return false;
-    const taken = DEMO_USERS.some((u) => u.username === username.value.trim().toLowerCase());
+    const taken = serverMode
+      ? takenOnServer
+      : DEMO_USERS.some((u) => u.username === username.value.trim().toLowerCase());
     return taken ? showFieldError(username, 'This username is already taken.') : clearFieldError(username);
   };
+
+  // Lab 5: GET request — the server looks the name up in its database
+  async function askServerAboutUsername() {
+    if (!checkUsernameFormat(username)) return;
+    const value = username.value.trim();
+    try {
+      const response = await fetch(`/api/username-available?username=${encodeURIComponent(value)}`);
+      const answer = await response.json();
+      if (username.value.trim() !== value) return; // the user kept typing meanwhile
+      takenOnServer = !answer.available;
+      checkUsername();
+    } catch {
+      // no answer: not a problem, the server checks the name again when the form is sent
+    }
+  }
 
   const checkEmail = () => (EMAIL_RE.test(email.value.trim())
     ? clearFieldError(email)
@@ -150,23 +187,31 @@ function initSignup(form) {
     return showFieldError(repeat, 'Passwords do not match.');
   };
 
-  username.addEventListener('blur', checkUsername);
+  username.addEventListener('blur', serverMode ? askServerAboutUsername : checkUsername);
   email.addEventListener('blur', checkEmail);
   password.addEventListener('blur', checkPassword);
-  username.addEventListener('input', () => clearFieldError(username));
+  username.addEventListener('input', () => { takenOnServer = false; clearFieldError(username); });
   email.addEventListener('input', () => clearFieldError(email));
   password.addEventListener('input', () => checkRepeat(false));
   repeat.addEventListener('input', () => checkRepeat(false));
 
   form.addEventListener('submit', (event) => {
-    event.preventDefault();
     const results = [checkUsername(), checkEmail(), checkPassword(), checkRepeat(true)];
 
     if (results.includes(false)) {
+      event.preventDefault();
       showStatus(status, 'error', 'Please fix the highlighted fields.');
       form.querySelector('[aria-invalid="true"]')?.focus();
       return;
     }
+
+    // Lab 5: the server checks everything again, hashes the password and creates the account
+    if (serverMode) {
+      sendToServer(form, status, 'Creating your account…');
+      return;
+    }
+
+    event.preventDefault(); // Lab 3: stay on the page
 
     showStatus(status, 'success', `Welcome to the Codex, ${username.value.trim()}! Your account is ready (demo: nothing is saved yet).`);
     form.reset();

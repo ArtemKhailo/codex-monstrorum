@@ -601,3 +601,75 @@ input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px 
   .statblock { box-shadow: none; border-color: #000; background: none; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* =====================================================================
+   Lab 5 — pages rendered by the server
+   ===================================================================== */
+
+/* [ATTR] The server writes <html data-theme="night|day"> (theme cookie or the server clock).
+   Then the switch simply means "night", whatever the system setting is.
+   These selectors are more specific than the Lab 2 ones above, so they win. */
+:root[data-theme]:not(:has(#theme-toggle:checked)) {
+  --bg: #edcba5; --veil: rgba(250, 236, 212, 0.45); --surface: rgba(250, 238, 218, 0.72);
+  --surface-strong: rgba(244, 226, 200, 0.94); --text: #33160e; --muted: #6e5034; --accent: #571f19;
+  --accent-bg: #571f19; --accent-bg-hover: #6d2a22; --gold: #c08041; --border: rgba(87, 31, 25, 0.28);
+  --field-bg: rgba(255, 250, 240, 0.85); --shadow: rgba(51, 22, 14, 0.25); --danger: #a1261b; --success: #25591f;
+  --danger-bg: rgba(161, 38, 27, 0.1); --success-bg: rgba(37, 89, 31, 0.1);
+  --target: rgba(192, 128, 65, 0.28); --show-day: block; --show-night: none; color-scheme: light;
+}
+:root[data-theme]:has(#theme-toggle:checked) {
+  --bg: #1c1411; --veil: rgba(22, 15, 12, 0.9); --surface: rgba(42, 30, 24, 0.92);
+  --surface-strong: rgba(28, 20, 17, 0.95); --text: #ecdcc3; --muted: #b89c7f; --accent: #e39a72;
+  --accent-bg: #8e2b20; --accent-bg-hover: #a3362a; --gold: #c99a4f; --border: rgba(227, 154, 114, 0.3);
+  --field-bg: rgba(20, 14, 11, 0.8); --shadow: rgba(0, 0, 0, 0.5); --danger: #ff8a7a; --success: #8fd18f;
+  --danger-bg: rgba(255, 138, 122, 0.12); --success-bg: rgba(143, 209, 143, 0.12);
+  --target: rgba(201, 154, 79, 0.25); --show-day: none; --show-night: block; color-scheme: dark;
+}
+
+/* Moved here from the React page styles: server-rendered pages use them too */
+/* Error message with a "Try again" button */
+.error-box {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--danger); border-left-width: 6px; border-radius: 8px;
+  background: var(--danger-bg);
+  animation: status-in 0.3s ease-out;
+}
+.error-box__title { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; color: var(--danger); }
+.error-box__text { margin: 0.25rem 0 0.75rem; }
+.error-box--compact { padding: 0.6rem 0.9rem; }
+.button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+/* Home page: Monster of the Day with a picture from the API */
+.featured__img--api { object-position: center top; background: var(--surface-strong); }
+
+/* Header: the logged-in user and the "Log out" button */
+.user-menu { display: flex; align-items: center; gap: 0.6rem; }
+.user-menu__name { font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; color: var(--accent); white-space: nowrap; }
+.user-menu__logout { margin: 0; }
+
+.site-footer__theme { font-style: italic; color: var(--muted); }
+.banner { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border-radius: 8px; }
+
+/* Stars and ratings from the database */
+.stars { color: var(--gold); letter-spacing: 0.08em; }
+.rating__count { color: var(--muted); font-style: italic; font-size: 0.95rem; }
+.comment__head { flex-wrap: wrap; }
+.comment__head a { color: var(--accent); }
+.comment-login { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+/* Comment pages: GET ?page=N */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0 0 2rem; }
+.pagination ol { display: flex; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.pagination a {
+  display: inline-grid; place-items: center; min-width: 2.2rem; height: 2.2rem; padding: 0 0.5rem;
+  border: 1px solid var(--border); border-radius: 8px; color: var(--accent); text-decoration: none;
+}
+.pagination a:hover { background: var(--target); }
+.pagination a[aria-current="page"] { background: var(--accent-bg); border-color: var(--accent-bg); color: var(--on-accent); font-weight: 700; }
+.pagination > span { color: var(--muted); opacity: 0.6; }
+
+.error-code { margin: 0; font-family: var(--font-head); font-size: 5rem; line-height: 1; color: var(--gold); }
+
+@media (max-width: 560px) {
+  .user-menu__name { display: none; }
+}
+

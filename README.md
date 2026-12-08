@@ -10,12 +10,14 @@
 codex-monstrorum/
 ├── docs/
 │   └── lab1/            звіт ЛР1, схема навігації, ескіз, ієрархія сторінок, концепт стилю
-├── app/                 ЛР4: React + Redux Toolkit (Vite) — живі сторінки з D&D 5e API
-│   ├── home.html        головна: «Monster of the Day» і «Popular Monsters» рендерить React
-│   ├── bestiary-live.html  бестіарій повністю на React
+├── app/                 ЛР4–5: React + Redux (Vite) і власний сервер Node.js
+│   ├── server/          ЛР5: вебсервер — маршрути, SQLite, паролі, сесії, тема
+│   │   └── data/        файл бази codex.db (створюється сам, у git не потрапляє)
+│   ├── src/server/      ЛР5: React-сторінки, які рендерить сервер (SSR)
+│   ├── bestiary-live.html  бестіарій на React (ЛР4), шапку вставляє сервер
 │   ├── src/api/         fetch-запити, таймаут, помилки; Geolocation API
 │   ├── src/store/       Redux: catalogSlice, monstersSlice, realmSlice
-│   ├── src/components/  React-компоненти
+│   ├── src/components/  React-компоненти бестіарію
 │   └── package.json
 ├── static/              ЛР2–3: сайт на чистому HTML/CSS/JS (без фреймворків)
 │   ├── index.html       Home — головна
@@ -36,15 +38,34 @@ codex-monstrorum/
 
 **Статичний сайт (ЛР2–3):** відкрий `static/index.html` у браузері або запусти розширення **Live Server** у VS Code.
 
-**React-бестіарій (ЛР4):** потрібен [Node.js](https://nodejs.org) (LTS).
+**Сайт із сервером (ЛР4–5):** потрібен [Node.js](https://nodejs.org) LTS, версія **22.13 або новіша** (через вбудований SQLite).
 
 ```
 cd app
-npm install        # лише перший раз: завантажує React, Redux, Vite у app/node_modules
-npm run dev        # запускає сервер і відкриває http://localhost:5173/
+npm install        # лише перший раз: React, Redux, Vite у app/node_modules
+npm run dev        # режим розробки: http://localhost:3000/
 ```
 
-Сервер Vite роздає й увесь статичний сайт із `static/` (стилі, картинки, тема, вхід, сторінка монстра). Адреси `/`, `/index.html` і `/bestiary.html` він підміняє React-версіями (`home.html`, `bestiary-live.html`; маленький плагін у `vite.config.js`), тому всі посилання сайту ведуть на живі сторінки, а старі HTML-файли ЛР2–3 лишаються без змін і так само відкриваються як звичайні файли. Зупинити сервер — `Ctrl + C`. Зібрати готову версію — `npm run build` (з'явиться папка `app/dist/`, перегляд — `npm run preview`).
+Готова (production) версія — швидша, саме її краще показувати через інтернет:
+
+```
+npm run build      # збирає dist/client (браузер) і dist/server (рендер React на сервері)
+npm start          # запускає сервер з dist/: http://localhost:3000/
+```
+
+Сервер друкує ще й адресу в локальній мережі (`http://192.168.…:3000/`) — з неї сайт відкривається з телефона в тому ж Wi-Fi. Зупинити — `Ctrl + C`. Порт можна змінити: `set PORT=8080` (cmd) або `$env:PORT=8080` (PowerShell) перед `npm start`.
+
+Демо-акаунти (створюються в базі при першому запуску): `artem / dragon123`, `dm_olena / owlbear42`, `goblin42 / shinyrocks`. Щоб почати з чистої бази — зупини сервер і видали `app/server/data/codex.db`.
+
+**Доступ з інтернету (бонус ЛР5)** — Cloudflare Quick Tunnel, без акаунта й без налаштування роутера:
+
+```
+winget install --id Cloudflare.cloudflared     # один раз
+npm start                                       # у першому терміналі
+cloudflared tunnel --url http://localhost:3000  # у другому
+```
+
+`cloudflared` надрукує адресу на кшталт `https://….trycloudflare.com` — її можна відкрити з будь-якого пристрою. Трафік іде через HTTPS, тож паролі передаються зашифрованими; сервер бачить заголовок `X-Forwarded-Proto: https` і ставить cookie сесії з прапорцем `Secure`. Адреса тимчасова: живе, поки працюють обидва термінали.
 
 ### Шрифти
 
@@ -104,7 +125,7 @@ npm run dev        # запускає сервер і відкриває http://
 
 | Вимога | Де |
 | --- | --- |
-| React-сторінка і набір компонент | бестіарій `app/bestiary-live.html` і головна `app/home.html`; `src/components/`: `Filters`, `Results`, `MonsterList`, `MonsterCard`, `MonsterDialog`, `StatBlock`, `RealmPanel`, `MonsterOfTheDay`, `PopularMonsters`, `ErrorBox`, `ProgressBar`, `StreamStats` |
+| React-сторінка і набір компонент | бестіарій `app/bestiary-live.html`; `src/components/`: `Filters`, `Results`, `MonsterList`, `MonsterCard`, `MonsterDialog`, `StatBlock`, `RealmPanel`, `ErrorBox`, `ProgressBar`, `StreamStats` (у ЛР4 головна теж була React у браузері — у ЛР5 її рендерить сервер; стан ЛР4 — тег `lab4`) |
 | AJAX-запит на зовнішній сервер | `src/api/dndApi.js`: `fetch` до `https://www.dnd5eapi.co/api/2014/monsters` (список) і `/monsters/{index}` (статблок), відповідь у JSON |
 | Блокування UI від кількох одночасних запитів | поки завантажується список, селекти CR, «Reset» і кнопки тестів вимкнені (`disabled`); замість карток — сірі заготовки (skeleton); вгорі — золотий прогрес-бар; `condition` у `createAsyncThunk` не пускає другий запит, поки йде перший; кнопки геолокації теж вимикаються |
 | Обробка помилок комунікації | `getJson()`: таймаут 8 с (`AbortController`), немає з'єднання / сервер не знайдено, HTTP 404 / 429 / 5xx, невалідний JSON, неповні дані. Кожна помилка має зрозумілий текст і кнопку «Try again» (`ErrorBox`). Панель **Test error handling** у фільтрах навмисно надсилає зламані запити: 404, таймаут, неіснуючий сервер |
@@ -115,6 +136,24 @@ npm run dev        # запускає сервер і відкриває http://
 - **Стрімінг даних при скролі.** Список показує по 12 карток і додає наступні, коли користувач докручує до кінця (`IntersectionObserver`). Кожна картка сама завантажує дані монстра, коли наближається до екрана (400 px), і **вивантажує** їх зі сховища, коли віддаляється (1600 px). Лічильники над списком показують, скільки монстрів зараз у пам'яті, скільки завантажено і скільки вивантажено.
 - **Geolocation API.** Блок **Monsters of your realm**: кнопка «Find my realm» питає координати (`navigator.geolocation.getCurrentPosition`), за широтою визначає «регіон» (арктичний ≥ 60°, помірний ≥ 35°, пустельний ≥ 23.5°, тропічний) і завантажує 4 випадкових монстрів цього регіону паралельно (`Promise.allSettled`). Відмова в доступі, таймаут і відсутність геолокації обробляються; регіон можна обрати й вручну. Таблиця «регіон → монстри» складена вручну (`src/data/realms.js`), бо в API немає даних про ареали.
 - **Redux і складні компоненти.** Redux Toolkit: `configureStore`, три слайси (`createSlice`) і асинхронні дії `createAsyncThunk` зі станами `pending / fulfilled / rejected`; власні хуки `useInView` і `useDebouncedValue`; модальне вікно на `<dialog>`.
+
+## ЛР5 — де виконано вимоги
+
+Сервер — `app/server/` на вбудованих модулях Node.js (`http`, `node:sqlite`, `crypto`), без Express і без додаткових пакетів. У режимі розробки Vite працює всередині нашого сервера (middleware), у production сервер віддає зібрані файли з `dist/`.
+
+| Вимога | Де |
+| --- | --- |
+| ≥ 2 сторінки, частину яких генерує React на сервері | `src/server/render.jsx` → `renderToStaticMarkup`: **головна** (`HomePage.jsx`), **сторінка монстра** (`MonsterPage.jsx`), **вхід і реєстрація** (`AuthPages.jsx`), сторінка помилки; у React-бестіарій сервер вставляє шапку |
+| Динамічний контент від зовнішніх чинників | **cookie сесії** → ім'я в шапці, «Log out», форма коментаря; **cookie `theme`** або **час на сервері** (20:00–06:59 → нічна тема; у підвалі написано, чому обрано саме її) → `<html data-theme>` і стан перемикача; **час** → привітання «Good evening, artem!» і «Monster of the Day»; **GET** `?index=` → який монстр, `?page=` → які коментарі, `?welcome=1`, `?posted=1` → повідомлення |
+| Контент з файлової системи / бази даних | SQLite `server/data/codex.db`: користувачі, сесії, коментарі з оцінками. З бази беруться коментарі, середня оцінка, «Popular Monsters» (найобговорюваніші) і «Latest Comments» на головній |
+| Сторінка передає дані на сервер GET / POST | **GET** `monster.html?index=…&page=N` — сервер рахує `LIMIT/OFFSET` і віддає 5 коментарів; **GET** `/api/username-available?username=` — перевірка зайнятого логіна при реєстрації; **POST** — вхід, реєстрація, вихід, новий коментар (Post/Redirect/Get, відповідь `303`) |
+| Демонстрація локально | `npm run dev` або `npm run build && npm start` → `http://localhost:3000/` |
+
+Бонуси:
+
+- **Грамотна реєстрація й авторизація.** Пароль зберігається лише як хеш **scrypt** з випадковою «сіллю» (`scrypt$сіль$хеш`), перевірка — `timingSafeEqual`. Після входу — випадковий токен у cookie `sid` з прапорцями `HttpOnly` (JavaScript його не бачить), `SameSite=Lax`, `Secure` при HTTPS; у базі лежить лише SHA-256 токена. Однакове повідомлення «Wrong username or password» (не видає, які логіни існують); 5 невдалих спроб → пауза 15 хв (`429`); POST з чужого сайту відхиляється (`403`, перевірка `Origin`); `next` після входу приймає лише внутрішні адреси (захист від open redirect); всі перевірки ЛР3 повторюються на сервері. Форми працюють навіть без JavaScript.
+- **Віддалений доступ.** Cloudflare Quick Tunnel (див. «Як запустити») — публічна HTTPS-адреса до сервера на своєму комп'ютері; також адреса в локальній мережі.
+- **База даних.** SQLite: таблиці `users`, `sessions`, `comments`, індекс, зовнішні ключі, підготовлені запити (`?`), що захищають від SQL-ін'єкцій.
 
 ## Теги версій
 

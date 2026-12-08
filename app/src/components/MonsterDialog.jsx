@@ -54,7 +54,16 @@ export default function MonsterDialog() {
           </>
         )}
 
-        {entry?.status === 'loaded' && <StatBlock monster={entry.data} titleId="dialog-title" />}
+        {entry?.status === 'loaded' && (
+          <>
+            <StatBlock monster={entry.data} titleId="dialog-title" />
+            <p className="monster-dialog__more">
+              <a className="button button--small" href={`/monster.html?index=${encodeURIComponent(index)}`}>
+                Full page with dice and comments <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </>
+        )}
       </div>
     </dialog>
   );

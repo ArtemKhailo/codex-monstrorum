@@ -12,30 +12,8 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header" id="top">
-    <div class="site-header__inner">
-      <a class="brand" href="index.html">
-        <img class="brand__emblem" src="/images/emblem.webp" alt="" width="44" height="44">
-        <span class="brand__name">Codex Monstrorum</span>
-      </a>
-      <nav class="main-nav" aria-label="Main">
-        <ul>
-          <li><a href="bestiary.html" aria-current="page">Bestiary</a></li>
-          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Workshop</a></li>
-          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Characters</a></li>
-          <li><a href="#" aria-disabled="true" title="Coming in a later lab">Guide</a></li>
-        </ul>
-      </nav>
-      <div class="site-header__actions">
-        <label class="theme-toggle" title="Night theme">
-          <input type="checkbox" id="theme-toggle" role="switch">
-          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
-          <span class="visually-hidden">Night theme</span>
-        </label>
-        <a class="button button--small" href="login.html">Log in</a>
-      </div>
-    </div>
-  </header>
+  <!-- Lab 5: the server renders the header here (who is logged in, theme) -->
+  <!--ssr-header-->
 
   <!-- React renders everything inside #root (src/main.jsx) -->
   <main id="main" class="page">

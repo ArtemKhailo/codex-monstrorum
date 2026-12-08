@@ -12,6 +12,9 @@ dist/
 build/
 .env
 
+# Lab 5: SQLite database (created on the first start of the server)
+app/server/data/
+
 # Logs
 *.log
 

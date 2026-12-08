@@ -54,19 +54,8 @@
 }
 .link-button:disabled { opacity: 0.5; cursor: default; }
 
-.button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 fieldset:disabled { opacity: 0.6; }
 
-/* Error message with a "Try again" button */
-.error-box {
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--danger); border-left-width: 6px; border-radius: 8px;
-  background: var(--danger-bg);
-  animation: status-in 0.3s ease-out;
-}
-.error-box__title { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; color: var(--danger); }
-.error-box__text { margin: 0.25rem 0 0.75rem; }
-.error-box--compact { padding: 0.6rem 0.9rem; }
 
 .empty { padding: 1.5rem; border: 1px dashed var(--border); border-radius: var(--radius); text-align: center; font-style: italic; }
 
@@ -84,8 +73,6 @@ fieldset:disabled { opacity: 0.6; }
 .error-lab summary { cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; color: var(--accent); }
 .error-lab__buttons { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
 
-/* Home page: Monster of the Day with a picture from the API */
-.featured__img--api { object-position: center top; background: var(--surface-strong); }
 .featured .skeleton--title { margin-top: 0; }
 
 /* "Monsters of your realm" */
@@ -123,6 +110,7 @@ fieldset:disabled { opacity: 0.6; }
 }
 .monster-dialog__close:hover { background: var(--target); }
 .statblock--dialog { box-shadow: none; }
+.monster-dialog__more { margin: 0; padding: 0 1rem 1rem; text-align: right; }
 .statblock--dialog .statblock__name { padding-right: 3rem; }
 .statblock__picture {
   float: right; width: 240px; max-width: 40%; margin: 0 0 1rem 1.5rem;
