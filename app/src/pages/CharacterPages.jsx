@@ -103,12 +103,12 @@ function PortraitPicker({ current, file, onFile, removed, onRemove, error }) {
 }
 
 const EMPTY = {
-  name: '', race: '', className: '', level: '1', armorClass: '12', hitPoints: '10', speed: '30', notes: '',
+  name: '', race: '', className: '', level: '1', armorClass: '12', hitPoints: '10', speed: '30', notes: '', backstory: '',
   abilities: Object.fromEntries(ABILITIES.map(([, , key]) => [key, '10'])),
 };
 const toForm = (c) => ({
   name: c.name, race: c.race, className: c.className, level: String(c.level), armorClass: String(c.armorClass),
-  hitPoints: String(c.hitPoints), speed: String(c.speed), notes: c.notes,
+  hitPoints: String(c.hitPoints), speed: String(c.speed), notes: c.notes, backstory: c.backstory ?? '',
   abilities: Object.fromEntries(ABILITIES.map(([, , key]) => [key, String(c.abilities[key])])),
 });
 
@@ -182,8 +182,8 @@ function CharacterForm({ existing }) {
         {input('className', 'Class', { type: 'text', maxLength: 40, placeholder: 'Fighter' })}
         {input('level', 'Level', { type: 'number', min: 1, max: 20 })}
         {input('armorClass', 'Armor Class', { type: 'number', min: 1, max: 30 })}
-        {input('hitPoints', 'Hit Points', { type: 'number', min: 1, max: 999 })}
-        {input('speed', 'Speed, ft.', { type: 'number', min: 0, max: 120, step: 5 })}
+        {input('hitPoints', 'Hit Points', { type: 'number', min: 1, max: 9999 })}
+        {input('speed', 'Speed, ft.', { type: 'number', min: 0, max: 9999, step: 5 })}
       </div>
       <PortraitPicker current={existing?.image} file={portrait.file} removed={portrait.removed}
         onFile={choosePortrait} onRemove={removePortrait} error={portrait.error} />
@@ -200,8 +200,17 @@ function CharacterForm({ existing }) {
       </fieldset>
       <ActionsEditor actions={actions} onChange={setActions} error={fieldErrors.actions} />
       <div className="field">
+        <label htmlFor="c-backstory">Backstory</label>
+        <textarea id="c-backstory" name="backstory" rows="8" maxLength="20000" value={values.backstory} onChange={change}
+          placeholder="Where does your hero come from? Family, home, the moment everything changed…"
+          aria-invalid={fieldErrors.backstory ? 'true' : undefined} />
+        {fieldErrors.backstory && <p className="field-error">{fieldErrors.backstory}</p>}
+      </div>
+      <div className="field">
         <label htmlFor="c-notes">Notes</label>
-        <textarea id="c-notes" name="notes" rows="4" maxLength="2000" value={values.notes} onChange={change} />
+        <textarea id="c-notes" name="notes" rows="6" maxLength="20000" value={values.notes} onChange={change}
+          placeholder="Quests, debts, loot, names of NPCs…" aria-invalid={fieldErrors.notes ? 'true' : undefined} />
+        {fieldErrors.notes && <p className="field-error">{fieldErrors.notes}</p>}
       </div>
       <p className={status.type ? `form-status form-status--${status.type}` : 'form-status'} role="status">{status.text}</p>
       <p className="homebrew-actions">

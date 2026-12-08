@@ -46,6 +46,7 @@ export default function CharacterSheet({ character, toolbar }) {
           ),
         },
         { id: 'actions', label: 'Actions', content: <ActionsPanel actions={c.actions} /> },
+        { id: 'backstory', label: 'Backstory', content: c.backstory ? <p className="character-notes">{c.backstory}</p> : <p className="hint">No backstory yet.</p> },
         { id: 'notes', label: 'Notes', content: c.notes ? <p className="character-notes">{c.notes}</p> : <p className="hint">No notes.</p> },
       ]} />
       {toolbar}

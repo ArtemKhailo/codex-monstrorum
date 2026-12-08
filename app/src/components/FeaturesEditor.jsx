@@ -1,5 +1,5 @@
 /** Editable list of "name + description" entries: traits, reactions, legendary actions of a Workshop monster. */
-export default function FeaturesEditor({ id, title, items, onChange, max, error, hint, placeholder }) {
+export default function FeaturesEditor({ id, title, items, onChange, canAdd = true, error, hint, placeholder }) {
   const update = (i, key, value) => onChange(items.map((item, j) => (j === i ? { ...item, [key]: value } : item)));
   const remove = (i) => onChange(items.filter((_, j) => j !== i));
   const add = () => onChange([...items, { name: '', description: '' }]);
@@ -22,13 +22,13 @@ export default function FeaturesEditor({ id, title, items, onChange, max, error,
               aria-label={`Remove ${singular} ${item.name || i + 1}`}>Remove</button>
             <div className="field features-editor__desc">
               <label htmlFor={field('desc')}>Description</label>
-              <textarea id={field('desc')} rows="2" maxLength="1000" value={item.description}
+              <textarea id={field('desc')} rows="2" maxLength="2000" value={item.description}
                 onChange={(e) => update(i, 'description', e.target.value)} />
             </div>
           </div>
         );
       })}
-      <button type="button" className="button button--small button--ghost" onClick={add} disabled={items.length >= max}>
+      <button type="button" className="button button--small button--ghost" onClick={add} disabled={!canAdd}>
         + Add {singular === 'legendary action' ? 'a legendary action' : `a ${singular}`}
       </button>
       {error && <p className="field-error" role="alert">{error}</p>}

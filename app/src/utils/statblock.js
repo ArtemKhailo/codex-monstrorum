@@ -6,15 +6,18 @@ import { abilityModifier, signed } from './format.js';
 export const ABILITY_KEYS = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'];
 export const ABILITY_SHORT = { strength: 'Str', dexterity: 'Dex', constitution: 'Con', intelligence: 'Int', wisdom: 'Wis', charisma: 'Cha' };
 export const SPEED_MODES = ['walk', 'fly', 'swim', 'climb', 'burrow'];
+// One limit for the whole stat block: actions + traits + reactions + legendary actions together
+export const MAX_ENTRIES = 30;
+export const MAX_HIT_POINTS = 9999;
 export const FEATURE_LISTS = [
-  ['traits', 'Traits', 10],
-  ['reactions', 'Reactions', 5],
-  ['legendaryActions', 'Legendary Actions', 5],
+  ['traits', 'Traits'],
+  ['reactions', 'Reactions'],
+  ['legendaryActions', 'Legendary Actions'],
 ];
 export const TEXT_FIELDS = ['skills', 'damageVulnerabilities', 'damageResistances', 'damageImmunities', 'conditionImmunities', 'senses', 'languages'];
 
 // "10d8+10": dice for hit points (no d100 here)
-export const HIT_DICE_RE = /^(\d{1,2})d(4|6|8|10|12|20)([+-]\d{1,3})?$/;
+export const HIT_DICE_RE = /^(\d{1,3})d(4|6|8|10|12|20)([+-]\d{1,4})?$/;
 /** Hit die by creature size (Monster Manual) */
 export const HIT_DIE_BY_SIZE = { Tiny: 4, Small: 6, Medium: 8, Large: 10, Huge: 12, Gargantuan: 20 };
 
@@ -42,7 +45,7 @@ export function suggestHitDice(size, hitPoints, constitution) {
   const sides = HIT_DIE_BY_SIZE[size] ?? 8;
   const mod = abilityModifier(Number(constitution) || 10);
   const perDie = (sides + 1) / 2 + mod;
-  const count = Math.min(99, Math.max(1, Math.round(Number(hitPoints) / Math.max(perDie, 1))));
+  const count = Math.min(999, Math.max(1, Math.round(Number(hitPoints) / Math.max(perDie, 1))));
   const bonus = count * mod;
   return `${count}d${sides}${bonus ? signed(bonus) : ''}`;
 }

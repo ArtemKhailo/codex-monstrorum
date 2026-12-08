@@ -204,7 +204,8 @@ export async function openDatabase(file) {
     const setActions = db.prepare('UPDATE homebrew SET actions = ? WHERE name = ?');
     for (const [name, actions] of Object.entries(DEMO_ACTIONS)) setActions.run(JSON.stringify(actions), name);
   }
-  addColumn('characters', 'image', 'TEXT');                          // course project: a portrait of the character
+  addColumn('characters', 'image', 'TEXT');
+  addColumn('characters', 'backstory', "TEXT NOT NULL DEFAULT ''");      // course project                          // course project: a portrait of the character
   // course project: the full stat block (speed, abilities, traits…) as one JSON column
   if (addColumn('homebrew', 'details', "TEXT NOT NULL DEFAULT '{}'")) {
     const setDetails = db.prepare("UPDATE homebrew SET details = ? WHERE name = ? AND details = '{}'");
@@ -340,11 +341,11 @@ function createQueries(db) {
     characterById: q('SELECT characters.*, users.username AS owner FROM characters JOIN users ON users.id = characters.user_id WHERE characters.id = ?'),
     characterByToken: q('SELECT characters.*, users.username AS owner FROM characters JOIN users ON users.id = characters.user_id WHERE characters.share_token = ?'),
     insertCharacter: q(`
-      INSERT INTO characters (user_id, name, race, class_name, level, armor_class, hit_points, speed, abilities, actions, notes, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
+      INSERT INTO characters (user_id, name, race, class_name, level, armor_class, hit_points, speed, abilities, actions, notes, backstory, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
     updateCharacter: q(`
       UPDATE characters SET name = ?, race = ?, class_name = ?, level = ?, armor_class = ?, hit_points = ?, speed = ?,
-        abilities = ?, actions = ?, notes = ?, updated_at = ?
+        abilities = ?, actions = ?, notes = ?, backstory = ?, updated_at = ?
       WHERE id = ?`),
     setShareToken: q('UPDATE characters SET share_token = ? WHERE id = ?'),
     setCharacterImage: q('UPDATE characters SET image = ? WHERE id = ?'),
@@ -421,10 +422,10 @@ function createQueries(db) {
     createCharacter: (userId, c) => {
       const now = new Date().toISOString();
       return Number(statements.insertCharacter.run(userId, c.name, c.race, c.class_name, c.level, c.armor_class, c.hit_points, c.speed,
-        JSON.stringify(c.abilities), JSON.stringify(c.actions), c.notes, now, now).lastInsertRowid);
+        JSON.stringify(c.abilities), JSON.stringify(c.actions), c.notes, c.backstory ?? '', now, now).lastInsertRowid);
     },
     updateCharacter: (id, c) => statements.updateCharacter.run(c.name, c.race, c.class_name, c.level, c.armor_class, c.hit_points, c.speed,
-      JSON.stringify(c.abilities), JSON.stringify(c.actions), c.notes, new Date().toISOString(), id),
+      JSON.stringify(c.abilities), JSON.stringify(c.actions), c.notes, c.backstory ?? '', new Date().toISOString(), id),
     setShareToken: (id, token) => statements.setShareToken.run(token, id),
     setCharacterImage: (id, file) => statements.setCharacterImage.run(file, id),
     /** every uploaded picture of a user (avatar, Workshop monsters, characters) — to delete with the account */

@@ -4,7 +4,7 @@ import { formatCr } from '../utils/format.js';
 import {
   SIZES, TYPES, CR_VALUES, EMPTY_MONSTER, EMPTY_DETAILS_FORM, monsterFromJson, readTextFile, detailsForForm, detailsForApi,
 } from '../utils/homebrew.js';
-import { averageHitPoints, suggestHitDice, HIT_DICE_RE } from '../utils/statblock.js';
+import { averageHitPoints, suggestHitDice, HIT_DICE_RE, MAX_ENTRIES, MAX_HIT_POINTS } from '../utils/statblock.js';
 import ActionsEditor, { actionsForApi, actionsForForm } from './ActionsEditor.jsx';
 import StatsEditor, { ALIGNMENTS } from './StatsEditor.jsx';
 import FeaturesEditor from './FeaturesEditor.jsx';
@@ -108,6 +108,9 @@ export default function HomebrewForm({ existing = null, onSaved, title = 'Summon
   const setDetail = (key, value) => setDetails((d) => ({ ...d, [key]: value }));
   const average = averageHitPoints(details.hitDice);
   const badHitDice = details.hitDice.trim() !== '' && !HIT_DICE_RE.test(details.hitDice.replace(/\s/g, ''));
+  // one limit for the whole stat block (actions, traits, reactions, legendary actions together)
+  const entries = actions.length + details.traits.length + details.reactions.length + details.legendaryActions.length;
+  const canAdd = entries < MAX_ENTRIES;
   const suggestDice = () => setDetail('hitDice', suggestHitDice(values.size, values.hit_points, details.abilities.constitution));
 
   const field = (name, label, input) => (
@@ -134,7 +137,7 @@ export default function HomebrewForm({ existing = null, onSaved, title = 'Summon
         {field('type', 'Type', <select value={values.type} onChange={change} {...aria('type')}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select>)}
         {field('challenge_rating', 'Challenge rating', <select value={values.challenge_rating} onChange={change} {...aria('challenge_rating')}>{CR_VALUES.map((cr) => <option key={cr} value={cr}>{formatCr(cr)}</option>)}</select>)}
         {field('armor_class', 'Armor Class', <input type="number" min="1" max="30" value={values.armor_class} onChange={change} {...aria('armor_class')} />)}
-        {field('hit_points', 'Hit Points', <input type="number" min="1" max="999" value={values.hit_points} onChange={change} {...aria('hit_points')} />)}
+        {field('hit_points', 'Hit Points', <input type="number" min="1" max={MAX_HIT_POINTS} value={values.hit_points} onChange={change} {...aria('hit_points')} />)}
         {field('alignment', 'Alignment', <>
           <input type="text" maxLength="40" list="h-alignments" value={details.alignment} placeholder="chaotic evil"
             onChange={(e) => setDetail('alignment', e.target.value)} {...aria('alignment')} />
@@ -154,14 +157,15 @@ export default function HomebrewForm({ existing = null, onSaved, title = 'Summon
           </p>
         </>)}
       </div>
-      {field('description', 'Description', <textarea rows="4" maxLength="2000" value={values.description} onChange={change} {...aria('description')} placeholder="What is it, where does it live, how does it fight?" />)}
+      {field('description', 'Description', <textarea rows="4" maxLength="5000" value={values.description} onChange={change} {...aria('description')} placeholder="What is it, where does it live, how does it fight?" />)}
       <StatsEditor details={details} onChange={setDetails} fieldErrors={fieldErrors} cr={values.challenge_rating} />
-      <FeaturesEditor id="trait" title="Traits" items={details.traits} onChange={(list) => setDetail('traits', list)} max={10}
+      <FeaturesEditor id="trait" title="Traits" items={details.traits} onChange={(list) => setDetail('traits', list)} canAdd={canAdd}
         error={fieldErrors.traits} placeholder="Amphibious" hint="Special abilities that are always on: Amphibious, Magic Resistance, Pack Tactics…" />
-      <ActionsEditor actions={actions} onChange={setActions} error={fieldErrors.actions} />
-      <FeaturesEditor id="reaction" title="Reactions" items={details.reactions} onChange={(list) => setDetail('reactions', list)} max={5}
+      <ActionsEditor actions={actions} onChange={setActions} error={fieldErrors.actions} canAdd={canAdd} />
+      <p className="hint entries-count" aria-live="polite">{entries} of {MAX_ENTRIES} entries in the stat block (actions, traits, reactions and legendary actions together).</p>
+      <FeaturesEditor id="reaction" title="Reactions" items={details.reactions} onChange={(list) => setDetail('reactions', list)} canAdd={canAdd}
         error={fieldErrors.reactions} placeholder="Parry" />
-      <FeaturesEditor id="legendary" title="Legendary Actions" items={details.legendaryActions} onChange={(list) => setDetail('legendaryActions', list)} max={5}
+      <FeaturesEditor id="legendary" title="Legendary Actions" items={details.legendaryActions} onChange={(list) => setDetail('legendaryActions', list)} canAdd={canAdd}
         error={fieldErrors.legendaryActions} placeholder="Tail Attack (Costs 2 Actions)"
         hint="Only for boss monsters: the creature can take 3 legendary actions, one at the end of another creature's turn." />
       <div className="field">

@@ -2,7 +2,7 @@
 
 import { CR_VALUES } from '../api/dndApi.js';
 import { isDamageFormula } from './dice.js';
-import { ABILITY_KEYS, SPEED_MODES, FEATURE_LISTS, TEXT_FIELDS, EMPTY_DETAILS, normalizeDetails } from './statblock.js';
+import { ABILITY_KEYS, SPEED_MODES, FEATURE_LISTS, TEXT_FIELDS, EMPTY_DETAILS, MAX_ENTRIES, normalizeDetails } from './statblock.js';
 
 export const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
 export const TYPES = ['aberration', 'beast', 'celestial', 'construct', 'dragon', 'elemental', 'fey', 'fiend',
@@ -91,11 +91,11 @@ function armorTypeFrom(data) {
 const featuresFrom = (list, max) => (Array.isArray(list) ? list : [])
   .filter((f) => f?.name)
   .slice(0, max)
-  .map((f) => ({ name: String(f.name).slice(0, 60), description: String(f.desc ?? f.description ?? '').slice(0, 1000) }));
+  .map((f) => ({ name: String(f.name).slice(0, 60), description: String(f.desc ?? f.description ?? '').slice(0, 2000) }));
 
 /** Our actions ({ attackBonus, damage: "2d6+3 slashing" }) or SRD actions ({ attack_bonus, damage: [...], desc }) */
 export function actionsFrom(list) {
-  return (Array.isArray(list) ? list : []).filter((a) => a?.name).slice(0, 20).map((a) => {
+  return (Array.isArray(list) ? list : []).filter((a) => a?.name).slice(0, MAX_ENTRIES).map((a) => {
     let damage = a.damage ?? '';
     if (Array.isArray(damage)) {
       damage = damage
@@ -151,9 +151,9 @@ export function monsterFromJson(data) {
     conditionImmunities: listText(data.condition_immunities).slice(0, 200),
     senses: sensesFrom(data.senses).slice(0, 200),
     languages: String(data.languages ?? '').slice(0, 200),
-    traits: featuresFrom(data.special_abilities ?? data.traits, 10),
-    reactions: featuresFrom(data.reactions, 5),
-    legendaryActions: featuresFrom(data.legendary_actions ?? data.legendaryActions, 5),
+    traits: featuresFrom(data.special_abilities ?? data.traits, MAX_ENTRIES),
+    reactions: featuresFrom(data.reactions, MAX_ENTRIES),
+    legendaryActions: featuresFrom(data.legendary_actions ?? data.legendaryActions, MAX_ENTRIES),
   });
 
   return {
@@ -164,7 +164,7 @@ export function monsterFromJson(data) {
       challenge_rating: String(data.challenge_rating ?? data.challengeRating ?? EMPTY_MONSTER.challenge_rating),
       armor_class: String(ac ?? EMPTY_MONSTER.armor_class),
       hit_points: String(data.hit_points ?? data.hitPoints ?? EMPTY_MONSTER.hit_points),
-      description: String(desc ?? '').slice(0, 2000),
+      description: String(desc ?? '').slice(0, 5000),
     },
     details: detailsForForm(details),
     actions: actionsFrom(data.actions),

@@ -8,7 +8,7 @@ import {
 import { serializeCookie, isHttps, clientIp } from './http.js';
 import { CR_VALUES } from '../src/api/dndApi.js';
 import {
-  ABILITY_KEYS as STAT_KEYS, SPEED_MODES, FEATURE_LISTS, TEXT_FIELDS, HIT_DICE_RE, EMPTY_DETAILS,
+  ABILITY_KEYS as STAT_KEYS, SPEED_MODES, FEATURE_LISTS, TEXT_FIELDS, HIT_DICE_RE, EMPTY_DETAILS, MAX_ENTRIES, MAX_HIT_POINTS,
 } from '../src/utils/statblock.js';
 
 // verifyPassword also runs for unknown usernames, so the answer time does not tell which names exist
@@ -151,7 +151,7 @@ export const isDamageFormula = (text) => text.split(';').map((part) => part.trim
 /** → { actions } or { error } */
 export function checkActions(input) {
   if (input === undefined || input === null) return { actions: [] };
-  if (!Array.isArray(input) || input.length > 20) return { error: 'Up to 20 actions.' };
+  if (!Array.isArray(input) || input.length > MAX_ENTRIES) return { error: `Up to ${MAX_ENTRIES} actions.` };
   const actions = [];
   for (const [i, raw] of input.entries()) {
     const n = i + 1;
@@ -181,18 +181,22 @@ export function checkHomebrew(input) {
     description: String(input.description ?? '').trim(),
   };
   const fieldErrors = {};
-  if (monster.name.length < 2 || monster.name.length > 60) fieldErrors.name = 'The name must be 2–60 characters long.';
+  if (monster.name.length < 1 || monster.name.length > 60) fieldErrors.name = 'The name must be 1–60 characters long.';
   if (!SIZES.includes(monster.size)) fieldErrors.size = `Size must be one of: ${SIZES.join(', ')}.`;
   if (!TYPES.includes(monster.type)) fieldErrors.type = 'Choose a creature type from the list.';
   if (!CR_VALUES.includes(monster.challenge_rating)) fieldErrors.challenge_rating = 'Challenge rating must be 0, 1/8, 1/4, 1/2 or 1–30.';
   if (!Number.isInteger(monster.armor_class) || monster.armor_class < 1 || monster.armor_class > 30) fieldErrors.armor_class = 'Armor Class is a whole number from 1 to 30.';
-  if (!Number.isInteger(monster.hit_points) || monster.hit_points < 1 || monster.hit_points > 999) fieldErrors.hit_points = 'Hit Points is a whole number from 1 to 999.';
-  if (monster.description.length < 10 || monster.description.length > 2000) fieldErrors.description = 'The description must be 10–2000 characters long.';
+  if (!Number.isInteger(monster.hit_points) || monster.hit_points < 1 || monster.hit_points > MAX_HIT_POINTS) fieldErrors.hit_points = `Hit Points is a whole number from 1 to ${MAX_HIT_POINTS}.`;
+  if (monster.description.length < 10 || monster.description.length > 5000) fieldErrors.description = 'The description must be 10–5000 characters long.';
   const checked = checkActions(input.actions);
   if (checked.error) fieldErrors.actions = checked.error;
   else monster.actions = checked.actions;
   const details = checkDetails(input.details, fieldErrors);
   monster.details = details;
+  const entries = (monster.actions?.length ?? 0) + FEATURE_LISTS.reduce((n, [key]) => n + details[key].length, 0);
+  if (entries > MAX_ENTRIES) {
+    fieldErrors.actions = `A stat block holds up to ${MAX_ENTRIES} entries in all (actions, traits, reactions and legendary actions together) — now ${entries}.`;
+  }
   return Object.keys(fieldErrors).length ? { fieldErrors } : { monster };
 }
 
@@ -217,7 +221,7 @@ export function checkDetails(input, fieldErrors) {
   const speed = d.speed && typeof d.speed === 'object' ? d.speed : {};
   for (const mode of SPEED_MODES) {
     const feet = speed[mode] === undefined || speed[mode] === '' ? EMPTY_DETAILS.speed[mode] : Number(speed[mode]);
-    if (!whole(feet, 0, 200)) fieldErrors.speed = 'Speeds are whole numbers of feet from 0 to 200.';
+    if (!whole(feet, 0, MAX_SPEED)) fieldErrors.speed = 'Speeds are whole numbers of feet (0 or more).';
     details.speed[mode] = feet;
   }
   details.speed.hover = speed.hover === true && details.speed.fly > 0;
@@ -238,16 +242,16 @@ export function checkDetails(input, fieldErrors) {
     if (details[key].length > 200) fieldErrors[key] = 'Up to 200 characters.';
   }
 
-  for (const [key, title, max] of FEATURE_LISTS) {
+  for (const [key, title] of FEATURE_LISTS) {
     const list = d[key] === undefined || d[key] === null ? [] : d[key];
-    if (!Array.isArray(list) || list.length > max) { fieldErrors[key] = `${title}: up to ${max}.`; continue; }
+    if (!Array.isArray(list) || list.length > MAX_ENTRIES) { fieldErrors[key] = `${title}: up to ${MAX_ENTRIES}.`; continue; }
     details[key] = [];
     for (const [i, raw] of list.entries()) {
       const name = text(raw?.name);
       const description = String(raw?.description ?? '').trim();
       if (!name && !description) continue; // an empty row of the form
       if (name.length < 1 || name.length > 60) { fieldErrors[key] = `${title} ${i + 1}: the name must be 1–60 characters long.`; break; }
-      if (description.length < 1 || description.length > 1000) { fieldErrors[key] = `${title} ${i + 1}: the description must be 1–1000 characters long.`; break; }
+      if (description.length < 1 || description.length > 2000) { fieldErrors[key] = `${title} ${i + 1}: the description must be 1–2000 characters long.`; break; }
       details[key].push({ name, description });
     }
   }
@@ -255,6 +259,10 @@ export function checkDetails(input, fieldErrors) {
 }
 
 /* ---------- Characters ---------- */
+
+// no game limit on speed (spells and magic items stack); 9999 only keeps out nonsense like 1e30
+export const MAX_SPEED = 9999;
+export const MAX_LONG_TEXT = 20000; // notes and backstory of a character
 
 export const ABILITY_KEYS = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'];
 
@@ -271,22 +279,24 @@ export function checkCharacter(input) {
     speed: Number(input.speed),
     abilities: {},
     notes: String(input.notes ?? '').trim(),
+    backstory: String(input.backstory ?? '').trim(),
   };
   const fieldErrors = {};
   const whole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
-  if (character.name.length < 2 || character.name.length > 60) fieldErrors.name = 'The name must be 2–60 characters long.';
-  if (character.race.length < 2 || character.race.length > 40) fieldErrors.race = 'Race: 2–40 characters.';
-  if (character.class_name.length < 2 || character.class_name.length > 40) fieldErrors.className = 'Class: 2–40 characters.';
+  if (character.name.length < 1 || character.name.length > 60) fieldErrors.name = 'The name must be 1–60 characters long.';
+  if (character.race.length < 1 || character.race.length > 40) fieldErrors.race = 'Race: 1–40 characters.';
+  if (character.class_name.length < 1 || character.class_name.length > 40) fieldErrors.className = 'Class: 1–40 characters.';
   if (!whole(character.level, 1, 20)) fieldErrors.level = 'Level is a whole number from 1 to 20.';
   if (!whole(character.armor_class, 1, 30)) fieldErrors.armorClass = 'Armor Class is a whole number from 1 to 30.';
-  if (!whole(character.hit_points, 1, 999)) fieldErrors.hitPoints = 'Hit Points is a whole number from 1 to 999.';
-  if (!whole(character.speed, 0, 120)) fieldErrors.speed = 'Speed is a whole number of feet from 0 to 120.';
+  if (!whole(character.hit_points, 1, MAX_HIT_POINTS)) fieldErrors.hitPoints = `Hit Points is a whole number from 1 to ${MAX_HIT_POINTS}.`;
+  if (!whole(character.speed, 0, MAX_SPEED)) fieldErrors.speed = 'Speed is a whole number of feet (0 or more).';
   for (const key of ABILITY_KEYS) {
     const score = Number(input.abilities?.[key]);
     if (!whole(score, 1, 30)) fieldErrors[key] = 'Ability scores are whole numbers from 1 to 30.';
     character.abilities[key] = score;
   }
-  if (character.notes.length > 2000) fieldErrors.notes = 'Notes: up to 2000 characters.';
+  if (character.notes.length > MAX_LONG_TEXT) fieldErrors.notes = `Notes: up to ${MAX_LONG_TEXT} characters.`;
+  if (character.backstory.length > MAX_LONG_TEXT) fieldErrors.backstory = `Backstory: up to ${MAX_LONG_TEXT} characters.`;
   const checked = checkActions(input.actions);
   if (checked.error) fieldErrors.actions = checked.error;
   else character.actions = checked.actions;

@@ -114,6 +114,7 @@ const characterJson = (row, viewer) => {
     abilities: parseJson(row.abilities, {}),
     actions: parseJson(row.actions, []),
     notes: row.notes,
+    backstory: row.backstory ?? '',
     image: row.image ? `/uploads/${row.image}` : null,
     owner: row.owner,
     shareUrl: owner && row.share_token ? `/characters/shared/${row.share_token}` : null,

@@ -43,7 +43,7 @@ export default function StatsEditor({ details, onChange, fieldErrors, cr }) {
         <legend>Speed (feet)</legend>
         <div className="field speed-editor__walk">
           <label htmlFor="h-speed-walk">Walk</label>
-          <input id="h-speed-walk" type="number" min="0" max="200" step="5" value={details.speed.walk}
+          <input id="h-speed-walk" type="number" min="0" max="9999" step="5" value={details.speed.walk}
             onChange={(e) => setIn('speed', 'walk', e.target.value)} aria-invalid={fieldErrors.speed ? 'true' : undefined} />
         </div>
         {/* other kinds of movement: only for monsters that have them — a tick shows the field */}
@@ -56,7 +56,7 @@ export default function StatsEditor({ details, onChange, fieldErrors, cr }) {
               </label>
               {on && (
                 <span className="speed-editor__value">
-                  <input id={`h-speed-${mode}`} type="number" min="5" max="200" step="5" value={details.speed[mode]}
+                  <input id={`h-speed-${mode}`} type="number" min="5" max="9999" step="5" value={details.speed[mode]}
                     onChange={(e) => setIn('speed', mode, e.target.value)} aria-label={`${label} speed in feet`}
                     aria-invalid={fieldErrors.speed ? 'true' : undefined} />
                   <span>ft.</span>

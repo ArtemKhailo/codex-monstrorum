@@ -3,7 +3,7 @@ import { isDamageFormula } from '../utils/dice.js';
 const EMPTY_ACTION = { name: '', attackBonus: '', damage: '', description: '' };
 
 /** Editable list of actions for the Workshop form and the character sheet. */
-export default function ActionsEditor({ actions, onChange, error }) {
+export default function ActionsEditor({ actions, onChange, error, canAdd = actions.length < 30 }) {
   const update = (i, key, value) => onChange(actions.map((a, j) => (j === i ? { ...a, [key]: value } : a)));
   const remove = (i) => onChange(actions.filter((_, j) => j !== i));
   const add = () => onChange([...actions, { ...EMPTY_ACTION }]);
@@ -39,7 +39,7 @@ export default function ActionsEditor({ actions, onChange, error }) {
           </div>
         );
       })}
-      <button type="button" className="button button--small button--ghost" onClick={add} disabled={actions.length >= 20}>+ Add an action</button>
+      <button type="button" className="button button--small button--ghost" onClick={add} disabled={!canAdd}>+ Add an action</button>
       {error && <p className="field-error" role="alert">{error}</p>}
     </fieldset>
   );

@@ -26,16 +26,25 @@ export function serializeCookie(name, value, { maxAge, httpOnly = true, secure =
   return parts.join('; ');
 }
 
-/** Whole request body as text; refuses bodies over `limit` bytes. */
-export function readBody(req, limit = 16 * 1024) {
+/**
+ * Whole request body as text; refuses bodies over `limit` bytes.
+ * 256 KB: a full stat block (30 entries × 2000 characters) or a long backstory fits even in Cyrillic (2 bytes a letter).
+ */
+export function readBody(req, limit = 256 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0;
+    let tooBig = false;
     const chunks = [];
     req.on('data', (chunk) => {
       size += chunk.length;
+      if (tooBig) {
+        if (size > limit * 16) req.destroy(); // the rest is thrown away so the 413 answer arrives; huge bodies are cut off
+        return;
+      }
       if (size > limit) {
+        tooBig = true;
+        chunks.length = 0;
         reject(Object.assign(new Error('Request body is too large'), { status: 413 }));
-        req.destroy();
         return;
       }
       chunks.push(chunk);
