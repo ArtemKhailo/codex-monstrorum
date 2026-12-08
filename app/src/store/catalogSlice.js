@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { fetchMonsterList, BROKEN_REQUESTS, toErrorPayload } from '../api/dndApi.js';
 
-const initialFilters = { query: '', crMin: 0, crMax: 30, sort: 'asc' };
+const initialFilters = { query: '', crMin: 0, crMax: 30, sort: 'asc', type: '', size: '' };
 
 /**
  * Loads the list of monsters for the current challenge-rating range.
@@ -43,6 +43,13 @@ const catalogSlice = createSlice({
     setSort(state, action) {
       state.filters.sort = action.payload;
     },
+    // type / size: filtered in the browser with the index from our server ('' = any)
+    setTypeFilter(state, action) {
+      state.filters.type = action.payload;
+    },
+    setSizeFilter(state, action) {
+      state.filters.size = action.payload;
+    },
     resetFilters(state) {
       state.filters = initialFilters;
     },
@@ -65,5 +72,5 @@ const catalogSlice = createSlice({
   },
 });
 
-export const { setQuery, setCrRange, setSort, resetFilters } = catalogSlice.actions;
+export const { setQuery, setCrRange, setSort, setTypeFilter, setSizeFilter, resetFilters } = catalogSlice.actions;
 export default catalogSlice.reducer;

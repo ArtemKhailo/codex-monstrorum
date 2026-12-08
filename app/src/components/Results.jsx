@@ -11,19 +11,22 @@ const SKELETONS = Array.from({ length: 9 }, (_, i) => i);
 export default function Results() {
   const dispatch = useDispatch();
   const { status, items, error } = useSelector((state) => state.catalog);
-  const { query, sort, crMin, crMax } = useSelector((state) => state.catalog.filters);
+  const { query, sort, crMin, crMax, type, size } = useSelector((state) => state.catalog.filters);
+  const byIndex = useSelector((state) => state.monsterIndex.byIndex);
 
   // Name filter and order are applied here, on the already loaded list
   const visible = useMemo(() => {
     const needle = query.toLowerCase();
-    const found = items.filter((monster) => monster.name.toLowerCase().includes(needle));
+    const found = items.filter((monster) => monster.name.toLowerCase().includes(needle)
+      && (!type || byIndex[monster.index]?.type === type)
+      && (!size || byIndex[monster.index]?.size === size));
     found.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'desc') found.reverse();
     return found;
-  }, [items, query, sort]);
+  }, [items, query, sort, type, size, byIndex]);
 
   // The list is "remounted" (scroll position, loaded pages) whenever its content changes
-  const listKey = `${crMin}-${crMax}-${query}-${sort}-${items.length}`;
+  const listKey = `${crMin}-${crMax}-${query}-${sort}-${type}-${size}-${items.length}`;
 
   return (
     <section className="results" aria-labelledby="results-title" aria-busy={status === 'loading'}>
@@ -31,7 +34,7 @@ export default function Results() {
 
       <p className="results__count" role="status">
         {status === 'loading' && 'Summoning the list of monsters…'}
-        {status === 'succeeded' && `Showing ${visible.length} of ${items.length} monsters · CR ${formatCr(crMin)}–${formatCr(crMax)}`}
+        {status === 'succeeded' && `Showing ${visible.length} of ${items.length} monsters · CR ${formatCr(crMin)}–${formatCr(crMax)}${type ? ` · ${type}` : ''}${size ? ` · ${size}` : ''}`}
         {status === 'failed' && 'The list could not be loaded.'}
       </p>
 

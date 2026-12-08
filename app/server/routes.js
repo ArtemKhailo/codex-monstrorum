@@ -1,40 +1,44 @@
-// What the server answers to every address. Pages are rendered by React on the server (src/server/render.jsx).
+// Routing: which function answers which "METHOD /path".
+// Paths may contain parameters, e.g. "/api/comments/:id" matches "/api/comments/42" → params.id = "42".
+// Pages (HTML rendered by React on the server) are here; the REST API is in api.js.
 
-import {
-  parseCookies, serializeCookie, readForm, sendHtml, sendJson, redirect,
-  safeNext, isHttps, clientIp, isSameOrigin,
-} from './http.js';
-import {
-  hashPassword, verifyPassword, newSessionToken, tokenHash, SESSION_COOKIE, SESSION_DAYS,
-  loginBlockedFor, rememberFailure, forgetFailures, USERNAME_RE, EMAIL_RE, MIN_PASSWORD, ROLES,
-} from './security.js';
+import { parseCookies, readForm, sendHtml, redirect, safeNext, isSameOrigin, sendJson } from './http.js';
 import { chooseTheme, greeting } from './theme.js';
 import { getMonster, getMonsterOfTheDay } from './monsters.js';
+import {
+  attemptLogin, register, startSession, endSession, checkComment, publicUser, SESSION_COOKIE, tokenHash,
+  COMMENTS_PER_PAGE, INDEX_RE,
+} from './accounts.js';
+import { createApiRoutes } from './api.js';
 import { toErrorPayload } from '../src/api/dndApi.js';
 
-const COMMENTS_PER_PAGE = 5;
-const MAX_COMMENT = 1000;
 const DEFAULT_POPULAR = ['adult-red-dragon', 'lich', 'owlbear', 'mimic'];
-const INDEX_RE = /^[a-z0-9-]{1,80}$/;
 
-// verifyPassword is also run for unknown usernames, so the answer time does not tell which names exist
-const DUMMY_HASH_PROMISE = hashPassword('not-a-real-password');
+// Addresses that belong to the React Router app (src/main.jsx): the server sends the same shell for all of them
+const SPA_PREFIXES = ['/bestiary', '/workshop', '/characters', '/guide', '/about', '/profile', '/admin'];
+const isSpaPath = (pathname) => SPA_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
-export function createRouter({ db, renderer, bestiaryTemplate, fallback }) {
+/** "/api/comments/:id" → a regular expression and the list of parameter names */
+function compile(pattern) {
+  const names = [];
+  const source = pattern
+    .split('/')
+    .map((part) => {
+      if (!part.startsWith(':')) return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      names.push(part.slice(1));
+      return '([^/]+)';
+    })
+    .join('/');
+  return { regex: new RegExp(`^${source}$`), names };
+}
+
+export function createRouter({ db, renderer, spaTemplate, fallback, uploads, dataDir }) {
   /* ---------- helpers ---------- */
 
   async function render(ctx, status, page, props = {}) {
     const { renderPage } = await renderer();
     const html = renderPage(page, { user: ctx.user, theme: ctx.theme, path: ctx.url.pathname + ctx.url.search, ...props });
     sendHtml(ctx.res, status, html, ctx.headers);
-  }
-
-  function startSession(ctx, userId) {
-    const token = newSessionToken();
-    db.createSession(tokenHash(token), userId, Date.now() + SESSION_DAYS * 86_400_000);
-    ctx.headers['Set-Cookie'] = serializeCookie(SESSION_COOKIE, token, {
-      maxAge: SESSION_DAYS * 86_400, httpOnly: true, sameSite: 'Lax', secure: isHttps(ctx.req),
-    });
   }
 
   const loginUrl = (next) => `/login.html?next=${encodeURIComponent(next)}`;
@@ -70,6 +74,7 @@ export function createRouter({ db, renderer, bestiaryTemplate, fallback }) {
       motd: motd.status === 'fulfilled' ? { monster: motd.value } : { error: toErrorPayload(motd.reason) },
       popular,
       latest: db.latestComments(3),
+      community: db.listHomebrew({ status: 'approved', limit: 3 }),
     });
   }
 
@@ -112,165 +117,139 @@ export function createRouter({ db, renderer, bestiaryTemplate, fallback }) {
     if (!INDEX_RE.test(index)) return redirect(ctx.res, '/');
 
     const form = await readForm(ctx.req);
-    const body = String(form.body ?? '').trim();
-    const rating = Number.parseInt(form.rating, 10);
-
-    let formError = null;
-    if (!(rating >= 1 && rating <= 5)) formError = 'Choose a rating from 1 to 5 stars.';
-    else if (body.length === 0) formError = 'Write a few words about the monster.';
-    else if (body.length > MAX_COMMENT) formError = `The comment is too long: ${body.length} of ${MAX_COMMENT} characters.`;
-    if (formError) return monsterPage(ctx, { status: 422, form: { body, rating }, formError });
+    const checked = checkComment(form);
+    if (checked.error) return monsterPage(ctx, { status: 422, form: { body: form.body, rating: form.rating }, formError: checked.error });
 
     let monster;
     try { monster = await getMonster(index); } catch { return redirect(ctx.res, back); }
 
-    db.addComment({ monsterIndex: index, monsterName: monster.name, userId: ctx.user.id, rating, body });
+    db.addComment({ monsterIndex: index, monsterName: monster.name, userId: ctx.user.id, ...checked });
     return redirect(ctx.res, `${back}&posted=1#comments`);
   }
 
   async function loginPage(ctx) {
-    const next = safeNext(ctx.url.searchParams.get('next'));
-    await render(ctx, 200, 'login', { next, values: {} });
+    if (ctx.user) return redirect(ctx.res, '/profile'); // already logged in (as planned in Lab 1)
+    await render(ctx, 200, 'login', { next: safeNext(ctx.url.searchParams.get('next')), values: {} });
   }
 
   async function login(ctx) {
     const form = await readForm(ctx.req);
-    const username = String(form.username ?? '').trim();
-    const password = String(form.password ?? '');
     const next = safeNext(form.next);
-    const values = { username };
-
-    const fieldErrors = {};
-    if (!USERNAME_RE.test(username)) fieldErrors.username = 'Use 3–20 Latin letters, digits or underscores.';
-    if (password === '') fieldErrors.password = 'Enter your password.';
-    if (Object.keys(fieldErrors).length) return render(ctx, 422, 'login', { next, values, fieldErrors, error: 'Please fix the highlighted fields.' });
-
-    const key = `${clientIp(ctx.req)}|${username.toLowerCase()}`;
-    const minutes = loginBlockedFor(key);
-    if (minutes) return render(ctx, 429, 'login', { next, values, error: `Too many failed attempts. Try again in ${minutes} min.` });
-
-    const user = db.findUser(username);
-    const ok = await verifyPassword(password, user?.password_hash ?? await DUMMY_HASH_PROMISE);
-    if (!user || !ok) {
-      rememberFailure(key);
-      return render(ctx, 401, 'login', { next, values, error: 'Wrong username or password.' });
+    const result = await attemptLogin(db, ctx.req, form);
+    if (!result.user) {
+      return render(ctx, result.status, 'login', { next, values: { username: String(form.username ?? '').trim() }, fieldErrors: result.fieldErrors, error: result.error });
     }
-
-    forgetFailures(key);
-    startSession(ctx, user.id);
+    startSession(db, ctx, result.user.id);
     return redirect(ctx.res, next, ctx.headers);
   }
 
   async function signupPage(ctx) {
+    if (ctx.user) return redirect(ctx.res, '/profile');
     await render(ctx, 200, 'signup', { values: { role: 'both' } });
   }
 
   async function signup(ctx) {
     const form = await readForm(ctx.req);
-    const values = {
-      username: String(form.username ?? '').trim(),
-      email: String(form.email ?? '').trim(),
-      role: ROLES.includes(form.role) ? form.role : 'both',
-    };
-    const password = String(form.password ?? '');
-    const repeat = String(form.password_repeat ?? '');
-
-    // The browser already checked all of this (Lab 3), but the server never trusts the browser
-    const fieldErrors = {};
-    if (!USERNAME_RE.test(values.username)) fieldErrors.username = 'Use 3–20 Latin letters, digits or underscores.';
-    else if (db.findUser(values.username)) fieldErrors.username = 'This username is already taken.';
-    if (!EMAIL_RE.test(values.email) || values.email.length > 200) fieldErrors.email = 'Enter an e-mail like name@example.com.';
-    else if (db.emailTaken(values.email)) fieldErrors.email = 'An account with this e-mail already exists.';
-    if (password.length < MIN_PASSWORD || password.length > 200) fieldErrors.password = `At least ${MIN_PASSWORD} characters.`;
-    if (repeat !== password) fieldErrors.password_repeat = 'Passwords do not match.';
-
-    if (Object.keys(fieldErrors).length) {
-      return render(ctx, 422, 'signup', { values, fieldErrors, error: 'Please fix the highlighted fields.' });
-    }
-
-    const userId = db.createUser({ ...values, passwordHash: await hashPassword(password) });
-    startSession(ctx, userId);
+    const result = await register(db, form);
+    if (!result.user) return render(ctx, 422, 'signup', { values: result.values, fieldErrors: result.fieldErrors, error: result.error });
+    startSession(db, ctx, result.user.id);
     return redirect(ctx.res, '/?welcome=1', ctx.headers);
   }
 
   async function logout(ctx) {
     const form = await readForm(ctx.req);
-    if (ctx.sessionToken) db.deleteSession(tokenHash(ctx.sessionToken));
-    ctx.headers['Set-Cookie'] = serializeCookie(SESSION_COOKIE, '', { maxAge: 0, httpOnly: true, secure: isHttps(ctx.req) });
+    endSession(db, ctx);
     return redirect(ctx.res, safeNext(form.next), ctx.headers);
   }
 
-  async function bestiary(ctx) {
-    const { renderHeader } = await renderer();
-    const template = await bestiaryTemplate(ctx.url.pathname);
+  /** The React Router app: one HTML shell; the theme and the current user are put into it by the server. */
+  async function spa(ctx) {
+    const template = await spaTemplate(ctx.url.pathname);
+    const session = JSON.stringify({ user: ctx.user }).replace(/</g, '\\u003c');
     const html = template
       .replace('<html lang="en">', `<html lang="en" data-theme="${ctx.theme.name}">`)
-      .replace('<!--ssr-header-->', renderHeader({ user: ctx.user, theme: ctx.theme, current: 'bestiary', path: ctx.url.pathname + ctx.url.search }));
+      .replace('<!--ssr-session-->', `<script type="application/json" id="session-data">${session}</script>`);
     sendHtml(ctx.res, 200, html, ctx.headers);
   }
 
-  /* ---------- small JSON API ---------- */
-
-  function usernameAvailable(ctx) {
-    const username = String(ctx.url.searchParams.get('username') ?? '').trim();
-    const valid = USERNAME_RE.test(username);
-    sendJson(ctx.res, 200, { username, valid, available: valid && !db.findUser(username) });
-  }
-
-  function me(ctx) {
-    sendJson(ctx.res, 200, { user: ctx.user ? { username: ctx.user.username, role: ctx.user.role } : null });
-  }
+  // Old address of the bestiary (Labs 2–5) → the new one, keeping ?q=
+  const oldBestiary = (ctx) => redirect(ctx.res, `/bestiary${ctx.url.search}`, { 'Cache-Control': 'no-store' });
 
   /* ---------- the route table ---------- */
 
-  const routes = {
-    'GET /': home,
-    'GET /index.html': home,
-    'GET /monster.html': (ctx) => monsterPage(ctx),
-    'POST /monster.html': addComment,
-    'GET /login.html': loginPage,
-    'POST /login.html': login,
-    'GET /signup.html': signupPage,
-    'POST /signup.html': signup,
-    'POST /logout': logout,
-    'GET /bestiary.html': bestiary,
-    'GET /bestiary-live.html': bestiary,
-    'GET /api/username-available': usernameAvailable,
-    'GET /api/me': me,
-  };
+  const pageRoutes = [
+    ['GET', '/', home],
+    ['GET', '/index.html', home],
+    ['GET', '/monster.html', (ctx) => monsterPage(ctx)],
+    ['POST', '/monster.html', addComment],
+    ['GET', '/login.html', loginPage],
+    ['POST', '/login.html', login],
+    ['GET', '/signup.html', signupPage],
+    ['POST', '/signup.html', signup],
+    ['POST', '/logout', logout],
+    ['GET', '/bestiary.html', oldBestiary],
+    ['GET', '/bestiary-live.html', oldBestiary],
+  ];
 
-  return async function handle(req, res) {
-    const url = new URL(req.url, 'http://localhost');
-    const route = routes[`${req.method} ${url.pathname}`];
-    if (!route) return fallback(req, res, () => notFound(req, res, url));
+  const table = [...pageRoutes, ...createApiRoutes({ db, renderer, uploads, dataDir })]
+    .map(([method, pattern, handler]) => ({ method, handler, ...compile(pattern) }));
 
+  function match(method, pathname) {
+    for (const route of table) {
+      if (route.method !== method) continue;
+      const found = route.regex.exec(pathname);
+      if (found) {
+        const params = {};
+        route.names.forEach((name, i) => { params[name] = decodeURIComponent(found[i + 1]); });
+        return { handler: route.handler, params };
+      }
+    }
+    if (method === 'GET' && isSpaPath(pathname)) return { handler: spa, params: {} };
+    return null;
+  }
+
+  function makeContext(req, res, url, params = {}) {
     const cookies = parseCookies(req.headers.cookie);
     const sessionToken = cookies[SESSION_COOKIE] ?? null;
-    const ctx = {
-      req, res, url, cookies, sessionToken,
-      user: sessionToken ? db.sessionUser(tokenHash(sessionToken)) : null,
+    return {
+      req, res, url, params, cookies, sessionToken,
+      user: sessionToken ? publicUser(db.sessionUser(tokenHash(sessionToken))) : null,
       theme: chooseTheme(cookies),
       headers: {},
     };
+  }
 
+  async function notFound(req, res, url) {
+    if (url.pathname.startsWith('/api/')) {
+      return sendJson(res, 404, { error: { code: 'not-found', message: `No API endpoint ${req.method} ${url.pathname}.` } });
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return sendHtml(res, 405, 'Method not allowed');
+    const ctx = makeContext(req, res, url);
+    await render(ctx, 404, 'error', { code: 404, title: 'Page not found', message: `There is nothing at ${url.pathname}.` });
+  }
+
+  return async function handle(req, res) {
+    const url = new URL(req.url, 'http://localhost');
+    const found = match(req.method, url.pathname);
+    if (!found) return fallback(req, res, () => notFound(req, res, url));
+
+    const ctx = makeContext(req, res, url, found.params);
     try {
-      if (req.method === 'POST' && !isSameOrigin(req)) {
-        return sendHtml(res, 403, 'Forbidden: the form was sent from another site.');
+      if (req.method !== 'GET' && req.method !== 'HEAD' && !isSameOrigin(req)) {
+        return url.pathname.startsWith('/api/')
+          ? sendJson(res, 403, { error: { code: 'forbidden', message: 'Requests from other sites are not accepted.' } })
+          : sendHtml(res, 403, 'Forbidden: the form was sent from another site.');
       }
-      await route(ctx);
+      await found.handler(ctx);
     } catch (error) {
       console.error(error);
       if (res.headersSent) return res.end();
+      if (url.pathname.startsWith('/api/')) {
+        const code = { 413: 'payload-too-large' }[error.status] ?? 'server';
+        return sendJson(res, error.status ?? 500, { error: { code, message: error.status ? error.message : 'Something broke on the server.' } });
+      }
       if (error.status === 413) return sendHtml(res, 413, 'Request body is too large.');
       await render(ctx, 500, 'error', { code: 500, title: 'Something broke on the server', message: 'The error was written to the server console.' });
     }
   };
-
-  async function notFound(req, res, url) {
-    const cookies = parseCookies(req.headers.cookie);
-    const sessionToken = cookies[SESSION_COOKIE];
-    const ctx = { req, res, url, headers: {}, theme: chooseTheme(cookies), user: sessionToken ? db.sessionUser(tokenHash(sessionToken)) : null };
-    if (req.method !== 'GET' && req.method !== 'HEAD') return sendHtml(res, 405, 'Method not allowed');
-    await render(ctx, 404, 'error', { code: 404, title: 'Page not found', message: `There is nothing at ${url.pathname}.` });
-  }
 }

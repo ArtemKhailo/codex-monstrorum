@@ -7,6 +7,7 @@ import HomePage from './HomePage.jsx';
 import MonsterPage from './MonsterPage.jsx';
 import { LoginPage, SignupPage } from './AuthPages.jsx';
 import ErrorPage from './ErrorPage.jsx';
+import { CommentItem } from './parts.jsx';
 
 const PAGES = {
   home: HomePage,
@@ -24,4 +25,9 @@ export function renderPage(name, props) {
 /** Only the header — inserted into the React bestiary page (the rest of it is rendered in the browser). */
 export function renderHeader(props) {
   return renderToStaticMarkup(<Header {...props} />);
+}
+
+/** Lab 6: a piece of HTML for the API (/api/monsters/{index}/comments.html) — only the <li> items. */
+export function renderCommentItems(comments, viewer) {
+  return renderToStaticMarkup(<>{comments.map((comment) => <CommentItem key={comment.id} comment={comment} viewer={viewer} />)}</>);
 }

@@ -62,7 +62,7 @@
   --show-night: none;
 
   --radius: 12px;
-  --page-width: 1080px;
+  --page-width: 1240px;
   color-scheme: light;
 }
 
@@ -152,7 +152,8 @@ abbr[title] { text-decoration: none; cursor: help; }
 /* [A11Y] hidden visually, still read by screen readers */
 .visually-hidden {
   position: absolute !important;
-  width: 1px; height: 1px; padding: 0; margin: -1px;
+  /* !important: "input { width: 100% }" must not make a hidden file input as wide as the screen */
+  width: 1px !important; height: 1px !important; min-width: 0 !important; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
@@ -332,16 +333,21 @@ input[type="search"] { flex: 1; }                                     /* [ATTR] 
 .rating--big span:last-child { font-size: 1rem; letter-spacing: 0; color: var(--muted); font-style: italic; }
 
 /* Numbered "Popular" list: the ol numbers are drawn as gold medallions  [P-EL] */
-.ranking { counter-reset: rank; }
+.ranking { counter-reset: rank; margin-top: 1rem; }
 .ranking > li { position: relative; counter-increment: rank; }
 .ranking > li::before {
   content: counter(rank);
-  position: absolute; top: -0.7rem; left: -0.7rem; z-index: 3;
-  display: grid; place-items: center; width: 2.1rem; height: 2.1rem;
+  /* inside the picture, opposite the CR badge, so it covers neither the frame nor the text above */
+  position: absolute; top: 1.2rem; left: 1.2rem; z-index: 3;
+  display: grid; place-items: center; width: 2rem; height: 2rem;
   border-radius: 50%; border: 2px solid var(--surface-strong);
   background: var(--gold); color: #2b150c;
-  font-family: var(--font-head); font-weight: 700; font-size: 1.15rem;
+  font-family: var(--font-head); font-weight: 700; font-size: 1.1rem;
+  box-shadow: 0 2px 6px var(--shadow);
+  pointer-events: none;
+  transition: transform 0.25s ease;   /* moves together with the card on hover */
 }
+.ranking > li:hover::before { transform: translateY(-4px); }
 
 .card--mini { display: flex; align-items: center; gap: 1rem; padding: 0.75rem; }
 .card__thumb { width: 72px; height: 72px; flex: none; object-fit: cover; border-radius: 8px; }
@@ -645,6 +651,16 @@ input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px 
 .user-menu { display: flex; align-items: center; gap: 0.6rem; }
 .user-menu__name { font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; color: var(--accent); white-space: nowrap; }
 .user-menu__logout { margin: 0; }
+a.user-menu__name { text-decoration: none; }
+a.user-menu__name:hover, a.user-menu__name[aria-current="page"] { text-decoration: underline; }
+.user-menu__admin { font-family: var(--font-head); font-weight: 700; color: var(--accent); text-decoration: none; }
+.user-menu__admin[aria-current="page"], .user-menu__admin:hover { text-decoration: underline; }
+
+/* Lab 6: comments through the REST API (js/comments.js) */
+.load-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0 0 2rem; }
+.load-more[hidden], .pagination[hidden] { display: none; }
+.comment__delete { margin-left: auto; font-size: 0.95rem; }
+.downloads { margin: 1rem 0 0; text-align: right; font-style: italic; color: var(--muted); }
 
 .site-footer__theme { font-style: italic; color: var(--muted); }
 .banner { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border-radius: 8px; }
@@ -671,5 +687,69 @@ input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px 
 
 @media (max-width: 560px) {
   .user-menu__name { display: none; }
+}
+
+
+/* =====================================================================
+   Course project — tabs, profile menu, avatars (server and React pages)
+   ===================================================================== */
+
+/* Tabs (js/tabs.js on server pages, <Tabs> in React) */
+.tabs__list { display: flex; gap: 0.25rem; margin: 1.25rem 0 1rem; border-bottom: 2px solid var(--border); }
+.tabs__tab {
+  padding: 0.5rem 1.1rem; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
+  background: none; color: var(--muted); font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; cursor: pointer;
+}
+.tabs__tab:hover { color: var(--accent); }
+.tabs__tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--gold); }
+.tabs__tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tabs__panel[hidden] { display: none; }
+
+/* Avatar and the profile drop-down in the header */
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; object-fit: cover; background: var(--accent-bg); color: var(--on-accent); font-family: var(--font-head); font-weight: 700; }
+.avatar--small { width: 32px; height: 32px; font-size: 1.05rem; }
+.avatar--large { width: 96px; height: 96px; font-size: 2.6rem; border: 2px solid var(--gold); }
+.profile-menu { position: relative; }
+.profile-menu summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0.5rem 0.2rem 0.2rem; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; list-style: none; }
+.profile-menu summary::-webkit-details-marker { display: none; }
+.profile-menu summary::after { content: "▾"; color: var(--accent); }
+.profile-menu summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.profile-menu__name { font-family: var(--font-head); font-weight: 700; color: var(--accent); }
+.profile-menu__list {
+  position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 60; min-width: 12rem; margin: 0; padding: 0.4rem 0;
+  list-style: none; background: var(--surface-strong); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow);
+}
+.profile-menu__list a, .profile-menu__list .link-button { display: block; width: 100%; padding: 0.45rem 1rem; text-align: left; color: var(--text); text-decoration: none; }
+.profile-menu__list a:hover, .profile-menu__list .link-button:hover { background: var(--target); }
+.profile-menu__list form { margin: 0; }
+@media (max-width: 560px) {
+  .profile-menu__name { display: none; }
+}
+
+.field--pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.field--pair legend { grid-column: 1 / -1; }
+
+@media print {
+  .tabs__list, .profile-menu, .homebrew-actions, .sheet-toolbar, .downloads, .roll-buttons { display: none !important; }
+  .tabs__panel[hidden] { display: block !important; }
+}
+
+/* ---------- Ornamental vines on the empty sides of wide screens ----------
+   Drawn with an SVG used as a MASK: the shape comes from the SVG, the colour from var(--gold),
+   so the vine recolours itself in the night theme. Fixed in place like the margins of a book. */
+:root { --vine-width: 64px; }
+@media (min-width: 1500px) {
+  body::before, body::after {
+    content: ""; position: fixed; top: 0; bottom: 0; z-index: 0; pointer-events: none;
+    width: var(--vine-width); opacity: 0.4; background-color: var(--gold);
+    /* in the middle of the free space on each side */
+    left: calc((100vw - var(--page-width)) / 4 - var(--vine-width) / 2);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='128' viewBox='0 0 64 128'%3E%3Cpath d='M32 0C14 26 50 38 32 64S14 102 32 128' fill='none' stroke='black' stroke-width='2.2'/%3E%3Cpath d='M33 30c9-12 22-12 27-7-7 7-18 10-27 7z'/%3E%3Cpath d='M31 94c-9-12-22-12-27-7 7 7 18 10 27 7z'/%3E%3Cpath d='M24 52c-6-4-12-3-14 0 4 3 10 3 14 0z'/%3E%3Cpath d='M40 116c6-4 12-3 14 0-4 3-10 3-14 0z'/%3E%3Ccircle cx='18' cy='16' r='2.6'/%3E%3Ccircle cx='46' cy='80' r='2.6'/%3E%3C/svg%3E") center top / 64px 128px repeat-y;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='128' viewBox='0 0 64 128'%3E%3Cpath d='M32 0C14 26 50 38 32 64S14 102 32 128' fill='none' stroke='black' stroke-width='2.2'/%3E%3Cpath d='M33 30c9-12 22-12 27-7-7 7-18 10-27 7z'/%3E%3Cpath d='M31 94c-9-12-22-12-27-7 7 7 18 10 27 7z'/%3E%3Cpath d='M24 52c-6-4-12-3-14 0 4 3 10 3 14 0z'/%3E%3Cpath d='M40 116c6-4 12-3 14 0-4 3-10 3-14 0z'/%3E%3Ccircle cx='18' cy='16' r='2.6'/%3E%3Ccircle cx='46' cy='80' r='2.6'/%3E%3C/svg%3E") center top / 64px 128px repeat-y;
+  }
+  body::after { left: auto; right: calc((100vw - var(--page-width)) / 4 - var(--vine-width) / 2); transform: scaleX(-1); }
+}
+@media print {
+  body::before, body::after { display: none; }
 }
 

@@ -10,14 +10,21 @@
 codex-monstrorum/
 ├── docs/
 │   └── lab1/            звіт ЛР1, схема навігації, ескіз, ієрархія сторінок, концепт стилю
-├── app/                 ЛР4–5: React + Redux (Vite) і власний сервер Node.js
-│   ├── server/          ЛР5: вебсервер — маршрути, SQLite, паролі, сесії, тема
-│   │   └── data/        файл бази codex.db (створюється сам, у git не потрапляє)
+├── app/                 ЛР4–6: React + Redux + React Router (Vite) і власний сервер Node.js
+│   ├── server/          ЛР5–6: вебсервер
+│   │   ├── routes.js    роутинг запитів (таблиця маршрутів з :параметрами) і сторінки SSR
+│   │   ├── api.js       ЛР6: REST API; openapi.js — опис для Swagger (/api/docs)
+│   │   ├── accounts.js  вхід, реєстрація, перевірки даних; security.js — паролі, сесії
+│   │   ├── db.js        SQLite: users, sessions, comments, homebrew, characters
+│   │   ├── uploads.js   завантажені картинки (перевірка PNG/JPEG/WebP за вмістом файлу)
+│   │   └── data/        база codex.db, картинки uploads/, monster-index.json (у git не потрапляє)
 │   ├── src/server/      ЛР5: React-сторінки, які рендерить сервер (SSR)
-│   ├── bestiary-live.html  бестіарій на React (ЛР4), шапку вставляє сервер
-│   ├── src/api/         fetch-запити, таймаут, помилки; Geolocation API
-│   ├── src/store/       Redux: catalogSlice, monstersSlice, realmSlice
-│   ├── src/components/  React-компоненти бестіарію
+│   ├── spa.html         ЛР6: оболонка застосунку на React Router
+│   ├── src/main.jsx     маршрути React Router: /bestiary, /workshop/…, /characters/…, /guide, /about, /profile, /admin/…
+│   ├── src/pages/       сторінки React Router
+│   ├── src/api/         fetch-запити: dndApi.js (зовнішній API), siteApi.js (наш API)
+│   ├── src/store/       Redux: catalog, monsters, realm, session
+│   ├── src/components/  React-компоненти
 │   └── package.json
 ├── static/              ЛР2–3: сайт на чистому HTML/CSS/JS (без фреймворків)
 │   ├── index.html       Home — головна
@@ -26,7 +33,7 @@ codex-monstrorum/
 │   ├── login.html       Log in — вхід (ЛР3)
 │   ├── signup.html      Sign up — реєстрація
 │   ├── css/style.css    єдиний файл стилів
-│   ├── js/              скрипти ЛР3: theme.js, auth.js, dice.js
+│   ├── js/              скрипти ЛР3: theme.js, auth.js, dice.js; ЛР6: comments.js (AJAX-коментарі), tabs.js (вкладки, друк)
 │   ├── images/          графіка сайту (WebP)
 │   └── fonts/           шрифти (завантажити окремо, див. нижче)
 └── README.md
@@ -42,8 +49,8 @@ codex-monstrorum/
 
 ```
 cd app
-npm install        # лише перший раз: React, Redux, Vite у app/node_modules
-npm run dev        # режим розробки: http://localhost:3000/
+npm install        # перший раз і після ЛР6 (додався React Router)
+npm run dev        # режим розробки: http://localhost:3000/ (server/dev-watch.js перезапускає сервер, коли змінюється його код; база в server/data не рахується)
 ```
 
 Готова (production) версія — швидша, саме її краще показувати через інтернет:
@@ -55,7 +62,7 @@ npm start          # запускає сервер з dist/: http://localhost:30
 
 Сервер друкує ще й адресу в локальній мережі (`http://192.168.…:3000/`) — з неї сайт відкривається з телефона в тому ж Wi-Fi. Зупинити — `Ctrl + C`. Порт можна змінити: `set PORT=8080` (cmd) або `$env:PORT=8080` (PowerShell) перед `npm start`.
 
-Демо-акаунти (створюються в базі при першому запуску): `artem / dragon123`, `dm_olena / owlbear42`, `goblin42 / shinyrocks`. Щоб почати з чистої бази — зупини сервер і видали `app/server/data/codex.db`.
+Демо-акаунти (створюються в базі при першому запуску): `artem / dragon123` (адміністратор), `dm_olena / owlbear42`, `goblin42 / shinyrocks`. Документація API: `http://localhost:3000/api/docs`. Щоб почати з чистої бази — зупини сервер і видали `app/server/data/codex.db`.
 
 **Доступ з інтернету (бонус ЛР5)** — Cloudflare Quick Tunnel, без акаунта й без налаштування роутера:
 
@@ -125,7 +132,7 @@ cloudflared tunnel --url http://localhost:3000  # у другому
 
 | Вимога | Де |
 | --- | --- |
-| React-сторінка і набір компонент | бестіарій `app/bestiary-live.html`; `src/components/`: `Filters`, `Results`, `MonsterList`, `MonsterCard`, `MonsterDialog`, `StatBlock`, `RealmPanel`, `ErrorBox`, `ProgressBar`, `StreamStats` (у ЛР4 головна теж була React у браузері — у ЛР5 її рендерить сервер; стан ЛР4 — тег `lab4`) |
+| React-сторінка і набір компонент | бестіарій `/bestiary` (з ЛР6 — маршрут React Router; у ЛР4 був окремою сторінкою `app/bestiary-live.html`, стан ЛР4 — тег `lab4`); `src/components/`: `Filters`, `Results`, `MonsterList`, `MonsterCard`, `MonsterDialog`, `StatBlock`, `RealmPanel`, `ErrorBox`, `ProgressBar`, `StreamStats` (у ЛР4 головна теж була React у браузері — у ЛР5 її рендерить сервер; стан ЛР4 — тег `lab4`) |
 | AJAX-запит на зовнішній сервер | `src/api/dndApi.js`: `fetch` до `https://www.dnd5eapi.co/api/2014/monsters` (список) і `/monsters/{index}` (статблок), відповідь у JSON |
 | Блокування UI від кількох одночасних запитів | поки завантажується список, селекти CR, «Reset» і кнопки тестів вимкнені (`disabled`); замість карток — сірі заготовки (skeleton); вгорі — золотий прогрес-бар; `condition` у `createAsyncThunk` не пускає другий запит, поки йде перший; кнопки геолокації теж вимикаються |
 | Обробка помилок комунікації | `getJson()`: таймаут 8 с (`AbortController`), немає з'єднання / сервер не знайдено, HTTP 404 / 429 / 5xx, невалідний JSON, неповні дані. Кожна помилка має зрозумілий текст і кнопку «Try again» (`ErrorBox`). Панель **Test error handling** у фільтрах навмисно надсилає зламані запити: 404, таймаут, неіснуючий сервер |
@@ -154,6 +161,44 @@ cloudflared tunnel --url http://localhost:3000  # у другому
 - **Грамотна реєстрація й авторизація.** Пароль зберігається лише як хеш **scrypt** з випадковою «сіллю» (`scrypt$сіль$хеш`), перевірка — `timingSafeEqual`. Після входу — випадковий токен у cookie `sid` з прапорцями `HttpOnly` (JavaScript його не бачить), `SameSite=Lax`, `Secure` при HTTPS; у базі лежить лише SHA-256 токена. Однакове повідомлення «Wrong username or password» (не видає, які логіни існують); 5 невдалих спроб → пауза 15 хв (`429`); POST з чужого сайту відхиляється (`403`, перевірка `Origin`); `next` після входу приймає лише внутрішні адреси (захист від open redirect); всі перевірки ЛР3 повторюються на сервері. Форми працюють навіть без JavaScript.
 - **Віддалений доступ.** Cloudflare Quick Tunnel (див. «Як запустити») — публічна HTTPS-адреса до сервера на своєму комп'ютері; також адреса в локальній мережі.
 - **База даних.** SQLite: таблиці `users`, `sessions`, `comments`, індекс, зовнішні ключі, підготовлені запити (`?`), що захищають від SQL-ін'єкцій.
+
+## ЛР6 — де виконано вимоги
+
+| Вимога | Де |
+| --- | --- |
+| ≥ 3 «файли», що віддають не повну сторінку, а дані / частину сторінки | `server/api.js` — 19 ендпоїнтів. **JSON**: `/api/session`, `/api/users`, `/api/monsters/{index}/comments`, `/api/comments`, `/api/homebrew`…; **шматок HTML**: `/api/monsters/{index}/comments.html` (лише `<li>`-коментарі, рендерить той самий React-компонент, що й сторінка); **файли й текст**: `/api/monsters/{index}/export` (JSON або Markdown), `/api/homebrew/{id}/export` |
+| Роутинг засобами React | **React Router** (`src/main.jsx`): `/bestiary`, `/workshop`, `/workshop/:id` (`useParams`), `/guide`, `/profile`, `/admin`, `*` (404). Перехід без перезавантаження, `NavLink` підсвічує розділ, «Назад» працює. Сервер віддає ту саму оболонку `spa.html` для всіх цих адрес; старе `/bestiary.html` переадресовує на `/bestiary` |
+| Сторінка, що звертається до нашого API через AJAX | **Сторінка монстра** (`js/comments.js`): «Load more comments» → `GET …/comments.html?page=N` (готовий HTML); новий коментар → `POST …/comments` (JSON) без перезавантаження; видалення свого → `DELETE /api/comments/{id}`. **Workshop / Profile / Admin** — React-сторінки, що читають і змінюють дані через `fetch` (`src/api/siteApi.js`) з лоадерами й обробкою помилок, як у ЛР4 |
+
+Бонус **Swagger**: `server/openapi.js` (OpenAPI 3.0) → `/api/openapi.json`, інтерактивна документація **`/api/docs`** (Swagger UI): кожен запит можна виконати з браузера, увійшовши через `POST /api/session`.
+
+REST-принципи: ресурси — іменники в адресі (`/api/homebrew/5`), дія — HTTP-метод (`GET` читати, `POST` створити, `PATCH` змінити, `DELETE` видалити), коди відповіді за змістом (`200`, `201` + `Location`, `204`, `400`, `401`, `403`, `404`, `409`, `422`, `429`), однаковий формат помилки `{ "error": { "code", "message", "fields" } }`. Сервер не тримає стану між запитами, крім сесії в cookie `sid`.
+
+Заодно закрито вимоги до сайту з ЛР1:
+
+- **адміністрування**: роль адміністратора (`artem`), сторінка `/admin` — модерація монстрів Workshop (схвалити / відхилити з причиною), користувачі, останні коментарі;
+- **завантаження файлів на сайт і з сайту**: імпорт монстра з JSON-файлу у Workshop, експорт статблоку (JSON / Markdown) і монстрів Workshop;
+- **відео**: вбудоване відео з YouTube на сторінці `/guide`;
+- головна «New from the Community» тепер з бази (схвалені монстри Workshop).
+
+## Курсовий проєкт — план ЛР1 і що реалізовано
+
+| З плану ЛР1 | Де |
+| --- | --- |
+| Каталог з пошуком і фільтрами за **типом, розміром і CR** | `/bestiary`: назва й CR (запит до D&D API), тип і розмір — за таблицею з нашого сервера `GET /api/monster-index` (сервер один раз на тиждень збирає тип і розмір усіх монстрів) |
+| Сторінка монстра: вкладки **Stats / Actions**, кубики, оцінки, коментарі, друк | `/monster.html?index=…` (SSR) + `js/tabs.js`; без JavaScript обидві частини показуються підряд |
+| Monster of the Day, популярні, нові монстри спільноти | головна (SSR) |
+| **Workshop**: власні монстри з **повним статблоком, як у SRD** (світогляд, тип броні, кістки хітів, швидкості, 6 характеристик, рятівні кидки, навички, вразливості / опори / імунітети, чуття, мови, **риси, дії з кубиками, реакції, легендарні дії**), **картинкою**, модерацією, **редагуванням і повторним надсиланням** після відхилення, оцінками й коментарями, експортом JSON / Markdown, друком | `/workshop`, `/workshop/:id`, `/workshop/:id/edit`; модифікатори, бонус майстерності, бонуси рятівних кидків, пасивна Уважність і XP рахуються самі (`src/utils/statblock.js` — спільний для сервера й React); імпорт JSON заповнює весь статблок, зокрема з експорту офіційного монстра |
+| **Characters**: лист персонажа з **портретом** (PNG / JPEG / WebP до 1 МБ, попередній перегляд перед збереженням; `PUT / DELETE /api/characters/{id}/image`) (Stats / Actions / Notes), кубики з перевагою й перешкодою, перевірка формули шкоди, **посилання лише для перегляду**, експорт JSON, друк; гість → сторінка входу | `/characters`, `/characters/new`, `/characters/:id`, `/characters/:id/edit`, `/characters/shared/:token` |
+| Guide: стаття **How to read a stat block**, **таблиця рівнів CR**, відео з YouTube | `/guide` |
+| Профіль: **аватар**, **зміна ніку** (з перевіркою, чи вільний, і поточним паролем), мої монстри зі статусами, мої персонажі, мої коментарі | `/profile`; `PATCH /api/users/me` |
+| Шапка: **аватар із меню профілю** (Profile, My monsters, My characters, Admin panel, Log out) | серверні й React-сторінки; меню на `<details>`, працює й без JavaScript |
+| Адмін-панель: лічильники, вкладки **Moderation / Users** (зміна ролі, **блокування**) | `/admin`, `/admin/moderation`, `/admin/users`, `/admin/comments` (вкладені маршрути React Router) |
+| Вхід і реєстрація для залогіненого → Profile | `GET /login.html`, `/signup.html` → `303 /profile` |
+| Підвал: About і Contact | `/about`, `/about#contact` |
+| Нічна тема, реєстрація, кубики тільки в браузері, PDF через друк | ЛР2–5 |
+
+Свідомо змінено порівняно з ЛР1: замість бічних орнаментальних рамок — тонкі золоті лози по боках сторінки, лише на широких екранах (≥1500 px), щоб гарно виглядали і вдень, і вночі.
 
 ## Теги версій
 

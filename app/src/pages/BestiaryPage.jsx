@@ -1,16 +1,20 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { loadCatalog } from './store/catalogSlice.js';
-import ProgressBar from './components/ProgressBar.jsx';
-import RealmPanel from './components/RealmPanel.jsx';
-import Filters from './components/Filters.jsx';
-import Results from './components/Results.jsx';
-import MonsterDialog from './components/MonsterDialog.jsx';
+import { loadCatalog } from '../store/catalogSlice.js';
+import { useTitle } from '../hooks.js';
+import ProgressBar from '../components/ProgressBar.jsx';
+import RealmPanel from '../components/RealmPanel.jsx';
+import Filters from '../components/Filters.jsx';
+import Results from '../components/Results.jsx';
+import MonsterDialog from '../components/MonsterDialog.jsx';
 
-export default function App() {
+// Route /bestiary (Lab 4 page, now one of the React Router pages)
+
+export default function BestiaryPage() {
   const dispatch = useDispatch();
   const crMin = useSelector((state) => state.catalog.filters.crMin);
   const crMax = useSelector((state) => state.catalog.filters.crMax);
+  useTitle('Bestiary');
 
   // First request on page load, and a new one every time the user changes the CR range
   useEffect(() => {

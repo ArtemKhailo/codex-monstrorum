@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { setQuery, setCrRange, setSort, resetFilters, loadCatalog } from '../store/catalogSlice.js';
+import { setQuery, setCrRange, setSort, setTypeFilter, setSizeFilter, resetFilters, loadCatalog } from '../store/catalogSlice.js';
+import { loadMonsterIndex } from '../store/monsterIndexSlice.js';
+import { SIZES, TYPES } from '../utils/homebrew.js';
 import { CR_VALUES } from '../api/dndApi.js';
 import { formatCr } from '../utils/format.js';
 import { useDebouncedValue } from '../hooks.js';
 
 export default function Filters() {
   const dispatch = useDispatch();
-  const { crMin, crMax, sort } = useSelector((state) => state.catalog.filters);
+  const { crMin, crMax, sort, type, size } = useSelector((state) => state.catalog.filters);
+  const index = useSelector((state) => state.monsterIndex);
+
+  // the type & size table is asked for only once per visit
+  useEffect(() => { dispatch(loadMonsterIndex()); }, [dispatch]);
   const loading = useSelector((state) => state.catalog.status === 'loading');
 
   // The name filter works on the list that is already loaded, so it does not hit the server.
@@ -58,6 +64,24 @@ export default function Filters() {
       </fieldset>
       <p className="hint" id="cr-hint">
         {loading ? 'Asking the server…' : 'Changing the rating asks the server for a new list.'}
+      </p>
+
+      <fieldset className="field field--pair" disabled={index.status !== 'succeeded'} aria-describedby="ts-hint">
+        <legend>Type and size</legend>
+        <label className="visually-hidden" htmlFor="f-type">Type</label>
+        <select id="f-type" value={type} onChange={(e) => dispatch(setTypeFilter(e.target.value))}>
+          <option value="">any type</option>
+          {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+        <label className="visually-hidden" htmlFor="f-size">Size</label>
+        <select id="f-size" value={size} onChange={(e) => dispatch(setSizeFilter(e.target.value))}>
+          <option value="">any size</option>
+          {SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+      </fieldset>
+      <p className="hint" id="ts-hint">
+        {index.status === 'loading' && 'Preparing the type and size table on our server…'}
+        {index.status === 'failed' && <>The type and size table is not available. <button type="button" className="link-button" onClick={() => dispatch(loadMonsterIndex())}>Try again</button></>}
       </p>
 
       <fieldset className="field">

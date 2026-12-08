@@ -1,11 +1,11 @@
 {
   "name": "codex-monstrorum-app",
   "private": true,
-  "version": "0.5.0",
-  "description": "Codex Monstrorum — React + Redux client and a Node server with SSR, SQLite and accounts (Labs 4–5)",
+  "version": "0.6.0",
+  "description": "Codex Monstrorum — React Router + Redux client, Node server with SSR, SQLite, accounts and a REST API (Labs 4–6)",
   "type": "module",
   "scripts": {
-    "dev": "node server/index.js",
+    "dev": "node server/dev-watch.js",
     "build": "vite build && vite build --ssr src/server/render.jsx",
     "start": "node server/index.js --production"
   },
@@ -13,7 +13,8 @@
     "@reduxjs/toolkit": "^2.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-redux": "^9.2.0"
+    "react-redux": "^9.2.0",
+    "react-router": "^7.6.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.0.0",

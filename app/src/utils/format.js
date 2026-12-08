@@ -45,3 +45,8 @@ export function formatCoordinates({ latitude, longitude }) {
   const lon = `${Math.abs(longitude).toFixed(2)}° ${longitude >= 0 ? 'E' : 'W'}`;
   return `${lat}, ${lon}`;
 }
+
+/** Where a comment lives: an SRD monster page, or a Workshop monster (stored as "hb:<id>") */
+export const commentTargetHref = (index) => (String(index).startsWith('hb:')
+  ? `/workshop/${String(index).slice(3)}`
+  : `/monster.html?index=${encodeURIComponent(index)}`);

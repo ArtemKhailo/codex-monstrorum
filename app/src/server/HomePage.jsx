@@ -1,7 +1,7 @@
 import Layout from './Layout.jsx';
 import ErrorBox from '../components/ErrorBox.jsx';
 import { imageUrl } from '../api/dndApi.js';
-import { formatCr, formatArmorClass, describeCreature } from '../utils/format.js';
+import { formatCr, formatArmorClass, describeCreature, commentTargetHref } from '../utils/format.js';
 import { Stars, CommentDate, monsterHref } from './parts.jsx';
 
 const PLACEHOLDER = '/images/placeholder.webp';
@@ -43,7 +43,7 @@ function PopularMonsters({ popular }) {
     <section className="section" aria-labelledby="popular-title">
       <div className="section__head">
         <h2 className="section__title" id="popular-title">Popular Monsters</h2>
-        <a className="section__more" href="/bestiary.html">See all monsters <span aria-hidden="true">→</span></a>
+        <a className="section__more" href="/bestiary">See all monsters <span aria-hidden="true">→</span></a>
       </div>
       <p className="hint">The most discussed monsters on the site — counted from the comments in our database.</p>
       <ol className="card-grid card-grid--4 ranking">
@@ -75,7 +75,7 @@ function LatestComments({ latest }) {
           <li key={comment.id}>
             <article className="comment">
               <header className="comment__head">
-                <strong>{comment.username}</strong> on <a href={`${monsterHref(comment.monster_index)}#comments`}>{comment.monster_name}</a>
+                <strong>{comment.username}</strong> on <a href={`${commentTargetHref(comment.monster_index)}#comments`}>{comment.monster_name}</a>
                 <CommentDate iso={comment.created_at} />
               </header>
               <p><Stars value={comment.rating} /> {comment.body}</p>
@@ -87,7 +87,7 @@ function LatestComments({ latest }) {
   );
 }
 
-export default function HomePage({ user, theme, path, greeting, welcome, motd, popular, latest }) {
+export default function HomePage({ user, theme, path, greeting, welcome, motd, popular, latest, community = [] }) {
   return (
     <Layout title="Home" description="Codex Monstrorum — a D&D 5e monster compendium. Seek. Study. Forge." user={user} theme={theme} path={path} current="home">
       {welcome && user && (
@@ -106,7 +106,7 @@ export default function HomePage({ user, theme, path, greeting, welcome, motd, p
             {user ? `${greeting}, ${user.username}! ` : `${greeting}, traveller! `}
             A D&amp;D 5e Monster Compendium
           </p>
-          <form className="search" action="/bestiary.html" method="get" role="search">
+          <form className="search" action="/bestiary" method="get" role="search">
             <label className="visually-hidden" htmlFor="hero-search">Monster name</label>
             <input type="search" id="hero-search" name="q" placeholder="Search for a monster…" />
             <button className="button" type="submit">Search</button>
@@ -121,21 +121,23 @@ export default function HomePage({ user, theme, path, greeting, welcome, motd, p
       <section className="section" aria-labelledby="community-title">
         <div className="section__head">
           <h2 className="section__title" id="community-title">New from the Community</h2>
-          <a className="button button--small" href="#" aria-disabled="true" title="Coming in a later lab">Summon a Monster</a>
+          <a className="button button--small" href="/workshop">Summon a Monster</a>
         </div>
+        {/* approved Workshop monsters from the database */}
         <ul className="card-grid card-grid--3">
-          {[['Bog Witch', 'dm_olena'], ['Bone Warden', 'artem_k'], ['Shadow Cat', 'goblin42']].map(([name, author]) => (
-            <li key={name}>
+          {community.map((monster) => (
+            <li key={monster.id}>
               <article className="card card--mini">
-                <img className="card__thumb" src="/images/placeholder.webp" alt="" width="72" height="72" />
+                <img className="card__thumb" src={monster.image ? `/uploads/${monster.image}` : '/images/placeholder.webp'} alt="" width="72" height="72" />
                 <div>
-                  <h3 className="card__name">{name}</h3>
-                  <p className="meta">by {author}</p>
+                  <h3 className="card__name"><a className="card__link" href={`/workshop/${monster.id}`}>{monster.name}</a></h3>
+                  <p className="meta">by {monster.author}</p>
                 </div>
               </article>
             </li>
           ))}
         </ul>
+        {community.length === 0 && <p className="hint">Nothing yet — be the first to forge a monster.</p>}
       </section>
     </Layout>
   );

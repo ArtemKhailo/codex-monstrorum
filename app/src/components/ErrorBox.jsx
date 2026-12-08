@@ -11,6 +11,10 @@ const TITLES = {
   'geo-unavailable': 'Location unknown',
   'geo-timeout': 'Location took too long',
   'geo-unsupported': 'No geolocation',
+  unauthorized: 'Log in first',
+  forbidden: 'Not allowed',
+  conflict: 'Not possible',
+  validation: 'Please check the form',
 };
 
 /** Explains a failed request and offers to repeat it. */

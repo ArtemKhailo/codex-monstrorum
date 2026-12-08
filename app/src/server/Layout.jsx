@@ -1,5 +1,7 @@
 // Page frame shared by every server-rendered page: <head>, header, footer.
 
+import Avatar from '../components/Avatar.jsx';
+
 export function Header({ user, theme, current, path = '/' }) {
   const next = current === 'login' || current === 'signup' ? '/' : path;
   return (
@@ -11,10 +13,10 @@ export function Header({ user, theme, current, path = '/' }) {
         </a>
         <nav className="main-nav" aria-label="Main">
           <ul>
-            <li><a href="/bestiary.html" aria-current={current === 'bestiary' ? 'page' : undefined}>Bestiary</a></li>
-            <li><a href="#" aria-disabled="true" title="Coming in a later lab">Workshop</a></li>
-            <li><a href="#" aria-disabled="true" title="Coming in a later lab">Characters</a></li>
-            <li><a href="#" aria-disabled="true" title="Coming in a later lab">Guide</a></li>
+            <li><a href="/bestiary" aria-current={current === 'bestiary' ? 'page' : undefined}>Bestiary</a></li>
+            <li><a href="/workshop">Workshop</a></li>
+            <li><a href="/characters">Characters</a></li>
+            <li><a href="/guide">Guide</a></li>
           </ul>
         </nav>
         <div className="site-header__actions">
@@ -25,15 +27,25 @@ export function Header({ user, theme, current, path = '/' }) {
             <span className="visually-hidden">Night theme</span>
           </label>
           {user ? (
-            <div className="user-menu">
-              <span className="user-menu__name" title={`Logged in as ${user.username}`}>
-                <span aria-hidden="true">⚔ </span>{user.username}
-              </span>
-              <form className="user-menu__logout" method="post" action="/logout">
-                <input type="hidden" name="next" value={next} />
-                <button className="button button--small button--ghost" type="submit">Log out</button>
-              </form>
-            </div>
+            // avatar with a drop-down menu: <details> works without JavaScript
+            <details className="profile-menu">
+              <summary aria-label={`Menu of ${user.username}`}>
+                <Avatar user={user} />
+                <span className="profile-menu__name">{user.username}</span>
+              </summary>
+              <ul className="profile-menu__list">
+                <li><a href="/profile">Profile</a></li>
+                <li><a href="/profile#monsters">My monsters</a></li>
+                <li><a href="/characters">My characters</a></li>
+                {user.isAdmin && <li><a href="/admin">Admin panel</a></li>}
+                <li>
+                  <form method="post" action="/logout">
+                    <input type="hidden" name="next" value={next} />
+                    <button className="link-button" type="submit">Log out</button>
+                  </form>
+                </li>
+              </ul>
+            </details>
           ) : (
             <a
               className="button button--small"
@@ -55,7 +67,7 @@ function Footer({ theme }) {
     : `chosen by the server clock: it is ${theme.time} now`;
   return (
     <footer className="site-footer">
-      <p><a href="#" aria-disabled="true">About</a> · Data source: <a href="https://www.dnd5eapi.co" rel="external">D&amp;D 5e API</a> · <a href="#" aria-disabled="true">Contact</a></p>
+      <p><a href="/about">About</a> · <a href="/about#contact">Contact</a> · Data source: <a href="https://www.dnd5eapi.co" rel="external">D&amp;D 5e API</a> · <a href="/api/docs">Our API</a></p>
       <p className="site-footer__theme">{theme.name === 'night' ? 'Night' : 'Day'} design — {why}.</p>
       <p className="site-footer__legal">This site includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.</p>
     </footer>

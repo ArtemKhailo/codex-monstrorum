@@ -26,6 +26,7 @@ process.emitWarning = (warning, ...rest) => {
 const { openDatabase } = await import('./db.js');
 const { createRouter } = await import('./routes.js');
 const { serveStatic } = await import('./http.js');
+const { createUploads } = await import('./uploads.js');
 
 const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
 const PRODUCTION = process.argv.includes('--production') || process.env.NODE_ENV === 'production';
@@ -33,7 +34,9 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0'; // all network interfaces: other devices in the network can open the site too
 const DB_FILE = process.env.DB_FILE || path.join(APP_DIR, 'server', 'data', 'codex.db');
 
+const DATA_DIR = path.dirname(DB_FILE);
 const db = await openDatabase(DB_FILE);
+const uploads = createUploads(path.join(DATA_DIR, 'uploads'));
 db.deleteExpiredSessions();
 setInterval(() => db.deleteExpiredSessions(), 60 * 60 * 1000).unref();
 
@@ -41,7 +44,7 @@ let handle = (req, res) => res.end();
 const server = http.createServer((req, res) => handle(req, res));
 
 let renderer;
-let bestiaryTemplate;
+let spaTemplate;
 let fallback;
 let closeVite = async () => {};
 
@@ -53,9 +56,9 @@ if (PRODUCTION) {
     process.exit(1);
   }
   const module = await import(pathToFileURL(serverEntry).href);
-  const template = fs.readFileSync(path.join(clientDir, 'bestiary-live.html'), 'utf8');
+  const template = fs.readFileSync(path.join(clientDir, 'spa.html'), 'utf8');
   renderer = async () => module;
-  bestiaryTemplate = async () => template;
+  spaTemplate = async () => template;
   fallback = (req, res, next) => {
     const { pathname } = new URL(req.url, 'http://localhost');
     if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(clientDir, pathname, res)) return;
@@ -71,14 +74,14 @@ if (PRODUCTION) {
   });
   closeVite = () => vite.close();
   renderer = () => vite.ssrLoadModule('/src/server/render.jsx');
-  bestiaryTemplate = async (url) => vite.transformIndexHtml(
+  spaTemplate = async (url) => vite.transformIndexHtml(
     url,
-    await fs.promises.readFile(path.join(APP_DIR, 'bestiary-live.html'), 'utf8'),
+    await fs.promises.readFile(path.join(APP_DIR, 'spa.html'), 'utf8'),
   );
   fallback = (req, res, next) => vite.middlewares(req, res, next);
 }
 
-handle = createRouter({ db, renderer, bestiaryTemplate, fallback });
+handle = createRouter({ db, renderer, spaTemplate, fallback, uploads, dataDir: DATA_DIR });
 
 server.listen(PORT, HOST, () => {
   console.log(`\n  Codex Monstrorum — ${PRODUCTION ? 'production' : 'development'} server`);
@@ -88,6 +91,7 @@ server.listen(PORT, HOST, () => {
       if (address.family === 'IPv4' && !address.internal) console.log(`  Local network:  http://${address.address}:${PORT}/`);
     }
   }
+  console.log(`  API docs:       http://localhost:${PORT}/api/docs`);
   console.log(`  Database:       ${path.relative(process.cwd(), DB_FILE) || DB_FILE}\n`);
 });
 

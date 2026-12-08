@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { api } from './api/siteApi.js';
 
 /**
  * true while the element is inside the viewport extended by `rootMargin`
@@ -32,4 +33,35 @@ export function useDebouncedValue(value, delay = 300) {
   }, [value, delay]);
 
   return debounced;
+}
+
+/**
+ * GET from our API with loading / error states. `reload()` asks again.
+ * Pass url = null to skip the request (e.g. when the user is not logged in).
+ */
+export function useApi(url) {
+  const [state, setState] = useState({ status: url ? 'loading' : 'idle', data: null, error: null });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!url) return undefined;
+    const controller = new AbortController();
+    setState((previous) => ({ ...previous, status: 'loading', error: null }));
+    api('GET', url, { signal: controller.signal })
+      .then((data) => setState({ status: 'succeeded', data, error: null }))
+      .catch((error) => {
+        if (error.kind !== 'aborted') setState({ status: 'failed', data: null, error: { kind: error.kind, message: error.message } });
+      });
+    return () => controller.abort(); // leaving the page cancels the request
+  }, [url, attempt]);
+
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  return { ...state, reload };
+}
+
+/** Sets the browser tab title for a page. */
+export function useTitle(title) {
+  useEffect(() => {
+    document.title = `${title} — Codex Monstrorum`;
+  }, [title]);
 }

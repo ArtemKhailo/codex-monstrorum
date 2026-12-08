@@ -4,7 +4,7 @@ import {
   abilityModifier, signed, formatCr, describeCreature,
   formatArmorClass, formatSpeed, formatSenses,
 } from '../utils/format.js';
-import { Stars, CommentDate, monsterHref } from './parts.jsx';
+import { Stars, CommentItem, monsterHref } from './parts.jsx';
 
 const ABILITIES = [
   ['STR', 'Strength', 'strength'], ['DEX', 'Dexterity', 'dexterity'], ['CON', 'Constitution', 'constitution'],
@@ -99,6 +99,9 @@ function StatBlock({ monster, hasRolls }) {
         <p className="meta">{describeCreature(monster)}</p>
       </header>
 
+      {/* Stats / Actions tabs: js/tabs.js turns these two blocks into tabs; without JavaScript both are shown */}
+      <div data-tabs="Monster sections">
+      <div data-tab-panel="Stats">
       {picture && (
         <figure className="statblock__figure">
           <img src={picture} alt={`${monster.name}, illustration from the SRD`} width="400" height="400" />
@@ -137,11 +140,16 @@ function StatBlock({ monster, hasRolls }) {
       </dl>
 
       <Entries title="Traits" items={monster.special_abilities} />
-      {/* the dice tray goes into the first section that has actions */}
-      <Entries title="Actions" items={monster.actions} withDice intro={hasRolls ? <DiceTray /> : null} />
-      <Entries title="Legendary Actions" items={monster.legendary_actions} withDice asList
-        intro={hasRolls && !monster.actions?.length ? <DiceTray /> : null} />
-      <Entries title="Reactions" items={monster.reactions} />
+      </div>
+
+      <div data-tab-panel="Actions">
+        {/* the dice tray goes into the first section that has actions */}
+        <Entries title="Actions" items={monster.actions} withDice intro={hasRolls ? <DiceTray /> : null} />
+        <Entries title="Legendary Actions" items={monster.legendary_actions} withDice asList
+          intro={hasRolls && !monster.actions?.length ? <DiceTray /> : null} />
+        <Entries title="Reactions" items={monster.reactions} />
+      </div>
+      </div>
     </article>
   );
 }
@@ -173,39 +181,33 @@ const RATINGS = [[5, 'Legendary'], [4, 'Great'], [3, 'Fine'], [2, 'Weak'], [1, '
 function Comments({ monster, user, comments, page, totalPages, summary, posted, form, formError }) {
   const back = `${monsterHref(monster.index)}#comments`;
   return (
-    <section className="section comments" id="comments" aria-labelledby="comments-title">
+    // data-* tell js/comments.js (Lab 6) which monster and which page is shown
+    <section className="section comments" id="comments" aria-labelledby="comments-title"
+      data-index={monster.index} data-page={page} data-total-pages={totalPages}>
       <h2 className="section__title" id="comments-title">Ratings &amp; Comments</h2>
 
-      {summary.n > 0
-        ? <p className="rating rating--big"><Stars value={summary.average} /> <span>{summary.average} out of 5 · {summary.n} {summary.n === 1 ? 'rating' : 'ratings'}</span></p>
-        : <p>No comments yet — be the first to share how this monster played at your table.</p>}
+      <p className="rating rating--big" id="rating-summary">
+        {summary.n > 0
+          ? <><Stars value={summary.average} /> <span>{summary.average} out of 5 · {summary.n} {summary.n === 1 ? 'rating' : 'ratings'}</span></>
+          : 'No comments yet — be the first to share how this monster played at your table.'}
+      </p>
 
       {posted && <p className="form-status form-status--success" role="status">Thank you! Your comment is saved.</p>}
 
-      {comments.length > 0 && (
-        <>
-          <p className="hint">Page {page} of {totalPages} · newest first</p>
-          <ul className="comments__list">
-            {comments.map((comment) => (
-              <li key={comment.id}>
-                <article className="comment">
-                  <header className="comment__head">
-                    <strong>{comment.username}</strong>
-                    <Stars value={comment.rating} />
-                    <CommentDate iso={comment.created_at} />
-                  </header>
-                  <p>{comment.body}</p>
-                </article>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <p className="hint" id="comments-position">{summary.n > 0 ? `Page ${page} of ${totalPages} · newest first` : ''}</p>
+      <ul className="comments__list" id="comments-list" aria-live="polite">
+        {comments.map((comment) => <CommentItem key={comment.id} comment={comment} viewer={user} />)}
+      </ul>
 
+      {/* Without JavaScript: ordinary page links (GET ?page=N). With it: the "Load more" button below. */}
       <Pagination index={monster.index} page={page} totalPages={totalPages} />
+      <p className="load-more" hidden>
+        <button type="button" className="button button--ghost" id="load-more">Load more comments</button>
+        <span className="form-status" id="load-more-status" role="status" />
+      </p>
 
       {user ? (
-        <form className="comment-form" method="post" action={monsterHref(monster.index)} aria-labelledby="comment-form-title">
+        <form className="comment-form" id="comment-form" method="post" action={monsterHref(monster.index)} aria-labelledby="comment-form-title">
           <h3 className="comment-form__title" id="comment-form-title">Leave a comment as {user.username}</h3>
           <div className="field">
             <label htmlFor="c-rating">Your rating</label>
@@ -219,7 +221,7 @@ function Comments({ monster, user, comments, page, totalPages, summary, posted, 
             <label htmlFor="c-text">Comment</label>
             <textarea id="c-text" name="body" rows="4" maxLength="1000" placeholder="How did this monster play at your table?" required defaultValue={form.body ?? ''} />
           </div>
-          {formError && <p className="form-status form-status--error" role="alert">{formError}</p>}
+          <p className={formError ? 'form-status form-status--error' : 'form-status'} id="comment-status" role="status">{formError}</p>
           <button className="button" type="submit">Post comment</button>
         </form>
       ) : (
@@ -248,17 +250,24 @@ export default function MonsterPage(props) {
       theme={theme}
       path={path}
       current="bestiary"
-      scripts={hasRolls ? ['/js/dice.js'] : []}
+      scripts={hasRolls ? ['/js/tabs.js', '/js/dice.js', '/js/comments.js'] : ['/js/tabs.js', '/js/comments.js']}
     >
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li><a href="/">Home</a></li>
-          <li><a href="/bestiary.html">Bestiary</a></li>
+          <li><a href="/bestiary">Bestiary</a></li>
           <li><a href={monsterHref(monster.index)} aria-current="page">{monster.name}</a></li>
         </ol>
       </nav>
 
       <StatBlock monster={monster} hasRolls={hasRolls} />
+      {/* Lab 6: files from the API */}
+      <p className="downloads">
+        <button type="button" className="button button--small button--ghost" data-print hidden>Print</button>{' '}
+        Download the stat block:{' '}
+        <a href={`/api/monsters/${monster.index}/export`} download>JSON</a>{' · '}
+        <a href={`/api/monsters/${monster.index}/export?format=md`} download>Markdown</a>
+      </p>
       <Comments {...props} />
     </Layout>
   );

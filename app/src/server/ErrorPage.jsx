@@ -11,7 +11,7 @@ export default function ErrorPage({ user, theme, path, code, title, message, err
         {error && <ErrorBox error={error} />}
         <p className="auth__switch">
           {retry && <><a className="button button--small" href={retry}>Try again</a>{' '}</>}
-          <a href="/">Home</a> · <a href="/bestiary.html">Bestiary</a>
+          <a href="/">Home</a> · <a href="/bestiary">Bestiary</a>
         </p>
       </section>
     </Layout>
