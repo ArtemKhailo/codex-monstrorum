@@ -43,17 +43,17 @@ codex-monstrorum/
 
 ## Як запустити
 
-**Статичний сайт (ЛР2–3):** відкрий `static/index.html` у браузері або запусти розширення **Live Server** у VS Code.
+**Статичний сайт (ЛР2–3):** відкрий `static/index.html` у браузері.
 
 **Сайт із сервером (ЛР4–5):** потрібен [Node.js](https://nodejs.org) LTS, версія **22.13 або новіша** (через вбудований SQLite).
 
 ```
 cd app
-npm install        # перший раз і після ЛР6 (додався React Router)
-npm run dev        # режим розробки: http://localhost:3000/ (server/dev-watch.js перезапускає сервер, коли змінюється його код; база в server/data не рахується)
+npm install        # перший раз і після ЛР6 
+npm run dev        # режим розробки: http://localhost:3000/ 
 ```
 
-Готова (production) версія — швидша, саме її краще показувати через інтернет:
+Готова версія — швидша, саме її краще показувати через інтернет:
 
 ```
 npm run build      # збирає dist/client (браузер) і dist/server (рендер React на сервері)
@@ -62,9 +62,9 @@ npm start          # запускає сервер з dist/: http://localhost:30
 
 Сервер друкує ще й адресу в локальній мережі (`http://192.168.…:3000/`) — з неї сайт відкривається з телефона в тому ж Wi-Fi. Зупинити — `Ctrl + C`. Порт можна змінити: `set PORT=8080` (cmd) або `$env:PORT=8080` (PowerShell) перед `npm start`.
 
-Демо-акаунти (створюються в базі при першому запуску): `artem / dragon123` (адміністратор), `dm_olena / owlbear42`, `goblin42 / shinyrocks`. Документація API: `http://localhost:3000/api/docs`. Щоб почати з чистої бази — зупини сервер і видали `app/server/data/codex.db`.
+Демо-акаунти (створюються в базі при першому запуску): `artem / dragon123` (адміністратор), `dm_olena / owlbear42`. Документація API: `http://localhost:3000/api/docs`. Щоб почати з чистої бази — зупини сервер і видали `app/server/data/codex.db`.
 
-**Доступ з інтернету (бонус ЛР5)** — Cloudflare Quick Tunnel, без акаунта й без налаштування роутера:
+**Доступ з інтернету** — Cloudflare Quick Tunnel, без акаунта й без налаштування роутера:
 
 ```
 winget install --id Cloudflare.cloudflared     # один раз
@@ -72,17 +72,17 @@ npm start                                       # у першому термін
 cloudflared tunnel --url http://localhost:3000  # у другому
 ```
 
-`cloudflared` надрукує адресу на кшталт `https://….trycloudflare.com` — її можна відкрити з будь-якого пристрою. Трафік іде через HTTPS, тож паролі передаються зашифрованими; сервер бачить заголовок `X-Forwarded-Proto: https` і ставить cookie сесії з прапорцем `Secure`. Адреса тимчасова: живе, поки працюють обидва термінали.
+`cloudflared` надрукує адресу на кшталт `https://….trycloudflare.com` — її можна відкрити з будь-якого пристрою. Трафік іде через HTTPS, тож паролі передаються зашифрованими; сервер бачить заголовок `X-Forwarded-Proto: https` і ставить cookie сесії з прапорцем `Secure`. Адреса тимчасова і жве, поки працюють обидва термінали.
 
 ### Шрифти
 
 Файли шрифтів не входять до архіву — їх треба завантажити з Google Fonts:
 
-1. [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) → **Get font** → **Download all**. З папки `static/` в архіві скопіюй `CormorantGaramond-SemiBold.ttf` і `CormorantGaramond-Bold.ttf`.
-2. [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) → так само. Скопіюй `EBGaramond-Regular.ttf` і `EBGaramond-Italic.ttf`.
-3. Поклади всі чотири файли в `static/fonts/`.
+1. [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) **Get font**, **Download all**. З папки `static/` в архіві скопіюйте `CormorantGaramond-SemiBold.ttf` і `CormorantGaramond-Bold.ttf`.
+2. [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) так само. Скопіюй `EBGaramond-Regular.ttf` і `EBGaramond-Italic.ttf`.
+3. Покладіть всі чотири файли в `static/fonts/`.
 
-Без шрифтів сайт теж працює — браузер підставить Georgia.
+Без шрифтів сайт теж працює, але шрифт інший.
 
 ## ЛР2 — де виконано вимоги
 
@@ -93,7 +93,7 @@ cloudflared tunnel --url http://localhost:3000  # у другому
 | Таблиця `<table>` | `monster.html` — характеристики STR…CHA |
 | Форма `<form>` | пошук (`index`), фільтри (`bestiary`), коментар (`monster`), реєстрація (`signup`) |
 | ≥ 3 типи полів вводу | search, text, email, password, number, radio, checkbox, `select`, `textarea` |
-| ≥ 2 різні списки | нумерований `ol` (Popular Monsters, хлібні крихти), маркований `ul` (Legendary Actions, картки) |
+| ≥ 2 різні списки | нумерований `ol` (Popular Monsters), маркований `ul` (Legendary Actions, картки) |
 | ≥ 3 плаваючі елементи з різним позиціонуванням | `sticky` шапка і фільтри, `fixed` кнопка «нагору», `absolute` бейдж CR і номер у рейтингу, `float: right` ілюстрація, `float: left` буквиця |
 | ≥ 5 зображень, одне з картою посилань | банер (день і ніч), емблема, дракон, заглушки; карта посилань — ілюстрація на `monster.html` (голова → Bite, крила → Wing Attack, хвіст → Tail) |
 | Зовнішній CSS | `static/css/style.css`, підключений до всіх сторінок |
@@ -181,7 +181,7 @@ REST-принципи: ресурси — іменники в адресі (`/ap
 - **відео**: вбудоване відео з YouTube на сторінці `/guide`;
 - головна «New from the Community» тепер з бази (схвалені монстри Workshop).
 
-## Курсовий проєкт — план ЛР1 і що реалізовано
+## План ЛР1 і що реалізовано
 
 | З плану ЛР1 | Де |
 | --- | --- |
